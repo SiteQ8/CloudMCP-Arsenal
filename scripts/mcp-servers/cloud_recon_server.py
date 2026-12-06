@@ -374,5 +374,5 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--port", type=int, default=9090)
     a = p.parse_args()
-    print(f"\n╔═══════════════════════════════════════════════════╗\n║  CloudMCP Arsenal — Cloud Recon Server v{VERSION}        ║\n║  7 cloud security tools via MCP                   ║\n║  Ali AlEnezi (@SiteQ8) — NBK Group                ║\n║  Port: {a.port}                                        ║\n╚═══════════════════════════════════════════════════╝\n")
+    print(f"\n╔═══════════════════════════════════════════════════╗\n║  CloudMCP Arsenal — Cloud Recon Server v{VERSION}        ║\n║  7 cloud security tools via MCP                   ║\n║  Ali AlEnezi (@SiteQ8)                            ║\n║  Port: {a.port}                                        ║\n╚═══════════════════════════════════════════════════╝\n")
     HTTPServer(("0.0.0.0", a.port), MCPHandler).serve_forever()

@@ -246,5 +246,5 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--port", type=int, default=9091)
     a = p.parse_args()
-    print(f"\n╔═══════════════════════════════════════════════════╗\n║  CloudMCP Arsenal — Defense Server v{VERSION}            ║\n║  5 cloud defense tools via MCP                    ║\n║  Ali AlEnezi (@SiteQ8) — NBK Group                ║\n║  Port: {a.port}                                        ║\n╚═══════════════════════════════════════════════════╝\n")
+    print(f"\n╔═══════════════════════════════════════════════════╗\n║  CloudMCP Arsenal — Defense Server v{VERSION}            ║\n║  5 cloud defense tools via MCP                    ║\n║  Ali AlEnezi (@SiteQ8)                            ║\n║  Port: {a.port}                                        ║\n╚═══════════════════════════════════════════════════╝\n")
     HTTPServer(("0.0.0.0", a.port), DefenseHandler).serve_forever()

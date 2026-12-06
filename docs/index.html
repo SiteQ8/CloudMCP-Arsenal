@@ -47,7 +47,7 @@ body{font-family:var(--f);background:var(--bg);color:var(--tx);min-height:100vh;
 <div class="hero-badge">☁️ SANS Cloud Exchange Summit 2026</div>
 <h1><span class="g">Cloud</span><span class="c">MCP</span> <span class="r">Arsenal</span></h1>
 <p class="hero-sub">MCP Servers, AI Agent Attacks & Defenses for Cloud Security — 12 tools across 2 MCP servers for offense and defense</p>
-<div style="font-size:.68rem;color:var(--t3)">Ali AlEnezi · Security Architecture Principal · NBK Group 🇰🇼 · <a href="https://github.com/SiteQ8" style="color:var(--green)" target="_blank">@SiteQ8</a></div>
+<div style="font-size:.68rem;color:var(--t3)">Ali AlEnezi · Security Architecture Principal 🇰🇼 · <a href="https://github.com/SiteQ8" style="color:var(--green)" target="_blank">@SiteQ8</a></div>
 </div>
 
 <div class="tabs" id="tabs">
@@ -95,7 +95,7 @@ c.innerHTML='<div class="card"><div class="card-title">🛡️ Defense Tools —
 c.innerHTML+=tools.map(function(t){return '<div class="tool"><div class="tool-n" style="color:'+t.c+'">'+t.n+' <span class="badge" style="background:'+t.c+'20;color:'+t.c+'">'+t.m+'</span></div><div class="tool-d">'+t.d+'</div></div>'}).join('')}
 
 function rDemo(){var c=document.getElementById('content');
-c.innerHTML='<div class="card"><div class="card-title">🎯 Cloud Attack Agent Simulation <span class="badge bg">Simulated</span></div><div style="display:flex;gap:8px;margin-bottom:10px"><input class="demo-input" id="dt" value="example.com" style="flex:1"><button class="btn" onclick="runCloudDemo()">▶ Launch Cloud Agent</button><button class="btn r" onclick="document.getElementById(\'do\').innerHTML=\'\'">Clear</button></div><div class="terminal" id="do" style="min-height:350px"><span style="color:var(--t2)">Enter target and click Launch to simulate cloud attack agent.</span></div></div>'}
+c.innerHTML='<div class="card"><div class="card-title">🎯 Cloud Attack Agent Simulation <span class="badge bg">Simulated</span></div><p style="font-size:.7rem;color:var(--t3);margin-bottom:10px">Demo data: the results shown here are hardcoded samples that only show how the tool works. Every brand, domain and organisation in them is fictional.</p><div style="display:flex;gap:8px;margin-bottom:10px"><input class="demo-input" id="dt" value="example.com" style="flex:1"><button class="btn" onclick="runCloudDemo()">▶ Launch Cloud Agent</button><button class="btn r" onclick="document.getElementById(\'do\').innerHTML=\'\'">Clear</button></div><div class="terminal" id="do" style="min-height:350px"><span style="color:var(--t2)">Enter target and click Launch to simulate cloud attack agent.</span></div></div>'}
 
 var dSteps=[
 {d:300,t:'<span style="color:var(--green)">[AGENT]</span> <span style="color:var(--cyan)">CloudMCP Arsenal — Initializing cloud attack agent...</span>'},
