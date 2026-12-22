@@ -19,6 +19,7 @@ Author: Ali AlEnezi (@SiteQ8)
 
 import json, socket, ssl, subprocess, urllib.request, urllib.error
 from http.server import HTTPServer, BaseHTTPRequestHandler
+from urllib.parse import urlparse
 from datetime import datetime
 import re, sys
 
@@ -320,7 +321,20 @@ TOOLS = {
 }
 
 class MCPHandler(BaseHTTPRequestHandler):
+    def other_site(self):
+        """A page of another website must not reach these tools through the visitor's browser."""
+        origin = self.headers.get("Origin")
+        return origin is not None and urlparse(origin).hostname not in ("localhost", "127.0.0.1", "::1")
+
+    def allow_origin(self):
+        origin = self.headers.get("Origin")
+        if origin and not self.other_site():
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+
     def do_POST(self):
+        if self.other_site():
+            self.send_json({"error": "Requests from other websites are refused"}, 403); return
         body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
         try:
             req = json.loads(body)
@@ -358,14 +372,15 @@ class MCPHandler(BaseHTTPRequestHandler):
     def send_json(self, data, code=200):
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self.allow_origin()
         self.end_headers()
         self.wfile.write(json.dumps(data, indent=2, default=str).encode())
 
     def do_OPTIONS(self):
-        self.send_response(200)
-        for h in ["Access-Control-Allow-Origin","Access-Control-Allow-Methods","Access-Control-Allow-Headers"]:
-            self.send_header(h, "*" if "Origin" in h else "POST, OPTIONS" if "Methods" in h else "Content-Type")
+        self.send_response(403 if self.other_site() else 200)
+        self.allow_origin()
+        self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
 
     def log_message(self, f, *a): print(f"[recon] {datetime.now().strftime('%H:%M:%S')} {f%a}")
@@ -374,6 +389,7 @@ if __name__ == "__main__":
     import argparse
     p = argparse.ArgumentParser()
     p.add_argument("--port", type=int, default=9090)
+    p.add_argument("--host", default="127.0.0.1", help="Address to listen on, this machine only if left out")
     a = p.parse_args()
-    print(f"CloudMCP Arsenal, recon server {VERSION}\n{len(TOOLS)} tools, listening on port {a.port}\nUse it only on accounts and domains you own or have written permission to test.\n")
-    HTTPServer(("0.0.0.0", a.port), MCPHandler).serve_forever()
+    print(f"CloudMCP Arsenal, recon server {VERSION}\n{len(TOOLS)} tools, listening on {a.host}:{a.port}\nUse it only on accounts and domains you own or have written permission to test.\n")
+    HTTPServer((a.host, a.port), MCPHandler).serve_forever()

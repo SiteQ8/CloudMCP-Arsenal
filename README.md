@@ -67,7 +67,7 @@ Nothing here changes an account. The steps come back as text, for a person to ca
 
 ## Limits
 
-- Each server listens on every address of the machine and asks for no password, so run it where nobody else can reach the port.
+- Each server listens on this machine only, and refuses requests that come from another website. It asks for no password, so open it to other machines with `--host` only where nobody else can reach the port.
 - The servers answer two methods of MCP, `tools/list` and `tools/call`, as plain JSON over HTTP. A client that expects the full handshake needs a small bridge.
 - `cloud_metadata` looks at the machine it runs on. It does not test another application.
 - The commands are outlines: the name of the bucket or key is left as `{resource}`, and some options are left out. Complete them from your provider’s documentation.
