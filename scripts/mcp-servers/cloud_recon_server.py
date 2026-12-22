@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """
-CloudMCP Arsenal: Cloud Reconnaissance MCP Server
-Exposes cloud-specific security tools for AI agent consumption.
+CloudMCP Arsenal, the recon server.
+Seven tools that show what an outsider sees of a cloud account. It answers the two MCP methods
+tools/list and tools/call as plain JSON over HTTP.
 
-Tools:
-  cloud_s3_enum     - S3 bucket enumeration & permission check
-  cloud_azure_enum  - Azure blob storage enumeration
-  cloud_metadata    - Cloud metadata service probe (SSRF vector)
-  cloud_iam_audit   - IAM policy analysis (AWS)
-  cloud_dns_zone    - DNS zone transfer & cloud provider detection
-  cloud_cert_trans  - Certificate Transparency log search
-  cloud_subdomain   - Cloud-aware subdomain enumeration
-  cloud_waf_detect  - WAF/CDN detection & fingerprinting
+  cloud_s3_enum            an S3 bucket: does it exist, does it list its files, are sensitive names readable
+  cloud_metadata           the metadata addresses of four providers, asked from this machine
+  cloud_cert_transparency  names under a domain in the public certificate logs
+  cloud_waf_detect         firewall or content network in front of a page, from its headers
+  cloud_dns_provider       the provider behind a domain, from its DNS records
+  cloud_iam_misconfig      a checklist of identity settings
+  cloud_attack_playbook    the phases of a cloud attack, with their ATT&CK numbers
+
+Use it only on accounts and domains you own or have written permission to test.
 
 Author: Ali AlEnezi (@SiteQ8)
 """
@@ -93,7 +94,7 @@ def cloud_metadata(target_url):
                 results["cloud_provider"] = provider
                 results["findings"].append({
                     "severity": "CRITICAL",
-                    "finding": f"Metadata service accessible — {provider}",
+                    "finding": f"Metadata service accessible: {provider}",
                     "endpoint": ep,
                     "data_sample": body[:200]
                 })
@@ -103,7 +104,7 @@ def cloud_metadata(target_url):
     if not results["findings"]:
         results["findings"].append({"severity": "INFO", "finding": "No metadata service detected (not running in cloud or properly restricted)"})
 
-    results["mitre"] = "T1552.005 — Cloud Instance Metadata API"
+    results["mitre"] = "T1552.005 Cloud Instance Metadata API"
     results["timestamp"] = datetime.now().isoformat()
     return results
 
@@ -192,7 +193,7 @@ def cloud_waf_detect(url):
     except urllib.error.HTTPError as e:
         results["http_error"] = e.code
         if e.code == 403:
-            results["findings"].append({"waf": "Unknown", "evidence": "403 Forbidden — likely WAF blocking"})
+            results["findings"].append({"waf": "Unknown", "evidence": "403 Forbidden, probably a firewall"})
             results["waf_detected"] = True
     except Exception as e:
         results["error"] = str(e)
@@ -247,7 +248,7 @@ def cloud_iam_misconfig():
             {"id": "IAM-011", "check": "No public S3/Blob/GCS buckets", "severity": "CRITICAL", "cloud": "ALL"},
             {"id": "IAM-012", "check": "MFA for privileged operations", "severity": "HIGH", "cloud": "ALL"}
         ],
-        "mitre_techniques": ["T1078 — Valid Accounts", "T1098 — Account Manipulation", "T1552 — Unsecured Credentials"],
+        "mitre_techniques": ["T1078 Valid Accounts", "T1098 Account Manipulation", "T1552 Unsecured Credentials"],
         "timestamp": datetime.now().isoformat()
     }
 
@@ -260,37 +261,37 @@ def cloud_attack_playbook(target, findings):
             "phase": "1. Cloud Provider Identification",
             "objective": "Determine cloud infrastructure",
             "tools": ["cloud_dns_provider", "cloud_waf_detect", "cloud_cert_transparency"],
-            "mitre": "T1590 — Gather Victim Network Information"
+            "mitre": "T1590 Gather Victim Network Information"
         },
         {
             "phase": "2. Attack Surface Mapping",
             "objective": "Enumerate cloud resources (buckets, functions, APIs)",
             "tools": ["cloud_s3_enum", "cloud_cert_transparency", "recon_ports"],
-            "mitre": "T1595 — Active Scanning"
+            "mitre": "T1595 Active Scanning"
         },
         {
             "phase": "3. Credential Harvesting",
             "objective": "Find exposed credentials, metadata, keys",
             "tools": ["cloud_metadata", "cloud_s3_enum (sensitive files)"],
-            "mitre": "T1552.005 — Cloud Instance Metadata API"
+            "mitre": "T1552.005 Cloud Instance Metadata API"
         },
         {
             "phase": "4. Initial Access",
             "objective": "Exploit misconfigured services or stolen credentials",
             "tools": ["Exposed APIs", "Default credentials", "SSRF to metadata"],
-            "mitre": "T1190 — Exploit Public-Facing Application"
+            "mitre": "T1190 Exploit Public-Facing Application"
         },
         {
             "phase": "5. Lateral Movement & Privilege Escalation",
             "objective": "Move across cloud accounts and escalate",
             "tools": ["IAM policy abuse", "Cross-account roles", "Service account impersonation"],
-            "mitre": "T1078.004 — Cloud Accounts"
+            "mitre": "T1078.004 Cloud Accounts"
         },
         {
             "phase": "6. Data Exfiltration",
             "objective": "Extract sensitive data from cloud storage",
             "tools": ["S3 sync", "Database snapshots", "Log downloads"],
-            "mitre": "T1537 — Transfer Data to Cloud Account"
+            "mitre": "T1537 Transfer Data to Cloud Account"
         }
     ]
 
@@ -309,13 +310,13 @@ def cloud_attack_playbook(target, findings):
 # ═══ MCP SERVER ═══
 
 TOOLS = {
-    "cloud_s3_enum": {"description": "S3 bucket enumeration — check existence, public access, sensitive files", "parameters": {"bucket_name": {"type": "string"}}},
-    "cloud_metadata": {"description": "Cloud metadata service probe — SSRF attack vector (AWS/GCP/Azure)", "parameters": {"target_url": {"type": "string"}}},
-    "cloud_cert_transparency": {"description": "Certificate Transparency log search — discover subdomains and cloud services", "parameters": {"domain": {"type": "string"}}},
+    "cloud_s3_enum": {"description": "An S3 bucket: whether it exists, lists its files or holds sensitive names", "parameters": {"bucket_name": {"type": "string"}}},
+    "cloud_metadata": {"description": "The metadata addresses of AWS, Google Cloud, Azure and DigitalOcean, asked from the machine of this server", "parameters": {"target_url": {"type": "string"}}},
+    "cloud_cert_transparency": {"description": "Names under a domain in the certificate logs, with the cloud services among them", "parameters": {"domain": {"type": "string"}}},
     "cloud_waf_detect": {"description": "WAF/CDN detection and fingerprinting (Cloudflare, AWS WAF, Akamai, Azure FD)", "parameters": {"url": {"type": "string"}}},
     "cloud_dns_provider": {"description": "Cloud provider detection from DNS records", "parameters": {"domain": {"type": "string"}}},
-    "cloud_iam_misconfig": {"description": "IAM misconfiguration checklist — 12 critical checks for AWS/Azure/GCP", "parameters": {}},
-    "cloud_attack_playbook": {"description": "Generate cloud attack playbook with MITRE mapping from findings", "parameters": {"target": {"type": "string"}, "findings": {"type": "array"}}},
+    "cloud_iam_misconfig": {"description": "Checklist of 12 identity settings for AWS, Azure and Google Cloud", "parameters": {}},
+    "cloud_attack_playbook": {"description": "The six phases of a cloud attack with their ATT&CK numbers, and a risk level from the findings", "parameters": {"target": {"type": "string"}, "findings": {"type": "array"}}},
 }
 
 class MCPHandler(BaseHTTPRequestHandler):
@@ -367,12 +368,12 @@ class MCPHandler(BaseHTTPRequestHandler):
             self.send_header(h, "*" if "Origin" in h else "POST, OPTIONS" if "Methods" in h else "Content-Type")
         self.end_headers()
 
-    def log_message(self, f, *a): print(f"[CloudMCP] {datetime.now().strftime('%H:%M:%S')} — {f%a}")
+    def log_message(self, f, *a): print(f"[recon] {datetime.now().strftime('%H:%M:%S')} {f%a}")
 
 if __name__ == "__main__":
     import argparse
     p = argparse.ArgumentParser()
     p.add_argument("--port", type=int, default=9090)
     a = p.parse_args()
-    print(f"\n╔═══════════════════════════════════════════════════╗\n║  CloudMCP Arsenal — Cloud Recon Server v{VERSION}        ║\n║  7 cloud security tools via MCP                   ║\n║  Ali AlEnezi (@SiteQ8)                            ║\n║  Port: {a.port}                                        ║\n╚═══════════════════════════════════════════════════╝\n")
+    print(f"CloudMCP Arsenal, recon server {VERSION}\n{len(TOOLS)} tools, listening on port {a.port}\nUse it only on accounts and domains you own or have written permission to test.\n")
     HTTPServer(("0.0.0.0", a.port), MCPHandler).serve_forever()

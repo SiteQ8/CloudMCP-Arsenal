@@ -1,120 +1,124 @@
-<div align="center">
+<!-- logo -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/about/logo-dark.svg">
+    <img src="docs/about/logo.svg" height="84" alt="CloudMCP Arsenal">
+  </picture>
+</p>
+<!-- /logo -->
 
 # CloudMCP Arsenal
 
-### MCP Servers, AI Agent Attacks & Defenses for Cloud Security
+Two small Python servers with twelve cloud security tools. One shows what an outsider sees of a cloud account, and the other answers with the steps to close it. Both use the standard library only.
 
-[![SANS](https://img.shields.io/badge/SANS-Cloud_Exchange_2026-dc2626?style=flat-square)]()
-[![Tools](https://img.shields.io/badge/12-MCP_Tools-00ff88?style=flat-square)]()
-[![Python](https://img.shields.io/badge/Python-3.9+-3776AB?style=flat-square)]()
-[![MITRE](https://img.shields.io/badge/MITRE-ATT%26CK_Cloud-ff3366?style=flat-square)]()
+[![The project page: a finding of the recon server on one side and the answer of the defence server on the other](docs/about/shot-en.webp)](https://siteq8.github.io/CloudMCP-Arsenal/)
 
-**Live Demo:** [siteq8.github.io/CloudMCP-Arsenal](https://siteq8.github.io/CloudMCP-Arsenal)
+The recon tools contact real addresses. Use them only on accounts and domains you own or have written permission to test.
 
-</div>
+## Run it
 
----
-
-## Architecture
-
-Two MCP servers, one for offense, one for defense:
-
-```
-┌─────────────────────────────────────────────────────┐
-│  AI AGENT (Claude / GPT / Local LLM)                │
-│  "Assess cloud security of target.com"              │
-│                                                     │
-│  ┌─────────────────┐   ┌─────────────────────┐      │
-│  │ 🗡️ ATTACK SERVER │   │ 🛡️ DEFENSE SERVER    │      │
-│  │ Port 9090        │   │ Port 9091             │      │
-│  ├─────────────────┤   ├─────────────────────┤      │
-│  │ cloud_s3_enum    │   │ defense_rate_limit   │      │
-│  │ cloud_metadata   │   │ defense_anomaly      │      │
-│  │ cloud_cert_trans │   │ defense_containment  │      │
-│  │ cloud_waf_detect │   │ defense_deception    │      │
-│  │ cloud_dns_prov   │   │ defense_cis_cloud    │      │
-│  │ cloud_iam_miscon │   └─────────────────────┘      │
-│  │ cloud_playbook   │                                │
-│  └─────────────────┘                                │
-└─────────────────────────────────────────────────────┘
-```
-
----
-
-## Quick Start
+Python 3.9 or later is enough. `cloud_dns_provider` also needs the `dig` command.
 
 ```bash
 git clone https://github.com/SiteQ8/CloudMCP-Arsenal.git
 cd CloudMCP-Arsenal
 
-# Attack Server
-python3 scripts/mcp-servers/cloud_recon_server.py --port 9090
-
-# Defense Server (in another terminal)
-python3 scripts/defenses/cloud_defense_server.py --port 9091
+python3 scripts/mcp-servers/cloud_recon_server.py      # port 9090, change it with --port
+python3 scripts/defenses/cloud_defense_server.py       # port 9091
 ```
 
-### Call Tools
+Ask a server for its tools, then call one:
 
 ```bash
-# S3 Bucket Enumeration
-curl -X POST http://localhost:9090 \
-  -d '{"method":"tools/call","params":{"name":"cloud_s3_enum","arguments":{"bucket_name":"company-backup"}}}'
+curl http://localhost:9091 -d '{"method":"tools/list"}'
 
-# Certificate Transparency Search
-curl -X POST http://localhost:9090 \
-  -d '{"method":"tools/call","params":{"name":"cloud_cert_transparency","arguments":{"domain":"target.com"}}}'
-
-# Containment Playbook
-curl -X POST http://localhost:9091 \
-  -d '{"method":"tools/call","params":{"name":"defense_containment","arguments":{"threat_type":"exposed_bucket","target_resource":"company-backup"}}}'
+curl http://localhost:9091 -d '{
+  "method": "tools/call",
+  "params": {
+    "name": "defense_containment",
+    "arguments": {"threat_type": "exposed_bucket", "target_resource": "your-bucket"}
+  }
+}'
 ```
 
----
+## The recon server
 
-## Attack Tools (7)
+| Tool | What it does | ATT&CK |
+|---|---|---|
+| `cloud_s3_enum` | Asks whether an S3 bucket exists, whether it lists its files, and whether six sensitive file names can be read | T1530 |
+| `cloud_metadata` | Asks the metadata addresses of AWS, Google Cloud, Azure and DigitalOcean from the machine the server runs on | T1552.005 |
+| `cloud_cert_transparency` | Searches crt.sh for names under a domain, and marks those that point to a cloud service | T1596.003 |
+| `cloud_waf_detect` | Reads the headers of a page for signs of seven firewalls and content networks | T1590.006 |
+| `cloud_dns_provider` | Reads the A, NS, CNAME and MX records of a domain and names the provider behind them | T1590.002 |
+| `cloud_iam_misconfig` | Returns a checklist of 12 identity settings, each with its severity | T1078 |
+| `cloud_attack_playbook` | Returns the six phases of a cloud attack with their ATT&CK numbers, and a risk level taken from the findings you pass to it | |
 
-| Tool | Description | MITRE |
-|------|-------------|-------|
-| `cloud_s3_enum` | S3 bucket enumeration, public listing, sensitive file scan | T1530 |
-| `cloud_metadata` | Cloud metadata SSRF probe (AWS/GCP/Azure/DO) | T1552.005 |
-| `cloud_cert_transparency` | CT log search for subdomains + cloud service detection | T1596.004 |
-| `cloud_waf_detect` | WAF/CDN fingerprinting (7 vendors) | T1595.002 |
-| `cloud_dns_provider` | Cloud provider detection from DNS | T1590.002 |
-| `cloud_iam_misconfig` | IAM misconfiguration checklist (12 checks) | T1078 |
-| `cloud_attack_playbook` | 6-phase cloud attack playbook generator | T1190 |
+## The defence server
 
-## Defense Tools (5)
+| Tool | What it does |
+|---|---|
+| `defense_containment` | Returns the containment steps for `exposed_bucket`, `compromised_credentials` or `ssrf_metadata`, with an AWS command beside those that have one |
+| `defense_anomaly` | Scores a list of events from 0 to 100 on their volume, their spread, their order and their regions |
+| `defense_rate_limit` | Names the traffic behind a number of requests per minute, from a person to a flood, and suggests a limit |
+| `defense_deception` | Describes five decoys, such as a false key and a bucket with a tempting name, and the alert each one raises |
+| `defense_cis_cloud` | Returns a short list of CIS checks for a provider: eight for AWS, six for Azure and six for Google Cloud |
 
-| Tool | Description | Framework |
-|------|-------------|-----------|
-| `defense_rate_limit` | AI-speed attack detection + adaptive throttling | NIST M1031 |
-| `defense_anomaly` | Behavioral anomaly detection (risk scoring 0-100) | NIST DS0029 |
-| `defense_containment` | Auto-containment: exposed bucket, cred theft, SSRF | NIST M1030 |
-| `defense_deception` | Cloud honeytokens: fake keys, honey buckets, canaries | MITRE M1056 |
-| `defense_cis_cloud` | CIS Benchmarks for AWS (8), Azure (6), GCP (6) | CIS |
+Nothing here changes an account. The steps come back as text, for a person to carry out.
 
----
+## Limits
 
-## 6-Point Cloud Defense Playbook
+- Each server listens on every address of the machine and asks for no password, so run it where nobody else can reach the port.
+- The servers answer two methods of MCP, `tools/list` and `tools/call`, as plain JSON over HTTP. A client that expects the full handshake needs a small bridge.
+- `cloud_metadata` looks at the machine it runs on. It does not test another application.
+- The commands are outlines: the name of the bucket or key is left as `{resource}`, and some options are left out. Complete them from your provider’s documentation.
+- The usual session that `defense_anomaly` compares with, 50 requests an hour across five addresses, is a starting value in the code. Change it to match your own traffic.
 
-1. **Deploy AI Red Team Agents**: Run CloudMCP monthly against all accounts
-2. **Automated Containment < 5 min**: Playbooks for top 3 threat scenarios
-3. **Rate Limit All Cloud APIs**: Adaptive: 60→10→0 RPM
-4. **Deploy Cloud Honeytokens**: 5 per cloud account
-5. **Enforce IMDSv2 Everywhere**: Block SSRF credential theft
-6. **CIS Benchmarks Continuous**: Alert on drift, not annual check
+Prepared for the SANS Cloud Exchange Summit 2026.
 
----
+<!-- about -->
+## The author and the book
 
-## Demo data
+<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-Demo data: the results shown here are hardcoded samples that only show how the tool works. Every brand, domain and organisation in them is fictional. This covers the cloud attack simulation on the web page.
+CloudMCP Arsenal is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-بيانات تجريبية: النتائج المعروضة هنا عينات ثابتة مضمّنة في الشيفرة لتوضيح طريقة عمل الأداة فقط، وكل العلامات التجارية والنطاقات والجهات الواردة فيها وهمية.
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When a provider changes a command or a default setting, the steps are corrected here first and the cloud chapter follows. It adds:
 
-## Author
+- Twelve checks of identity and access in the cloud (chapter 6, Identity, Access and National Digital Identity)
+- A public bucket, from the moment it is found to the commands that close it (chapter 8, Network and Cloud Security, Residency and Sovereignty)
+- The phases of a cloud attack by their ATT&CK numbers, to ask which of them monitoring would see (chapter 19, Security Operations, Threat Intelligence and Incident Response)
+- A plain example of how a language model calls a tool on a server (chapter 22, Emerging Technologies)
 
-**Ali AlEnezi** · [@SiteQ8](https://github.com/SiteQ8) · [3li.info](https://3li.info)
+The [About page](https://siteq8.github.io/CloudMCP-Arsenal/about/) shows where each of these lands in the book.
 
-Security Architecture Principal 🇰🇼
+<br clear="both">
+
+<div dir="rtl">
+
+## عن الأداة والكتاب
+
+<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+
+CloudMCP Arsenal خادمان صغيران فيهما 12 أداة، يبين الأول ما يراه الغريب من حسابك السحابي، ويجيب الثاني بخطوات إغلاقه.
+
+أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+
+تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+
+حين يغير مزود السحابة أمرا أو إعدادا تصحح الخطوات هنا أولا، ثم ينقل التصحيح إلى فصل السحابة.
+
+- 12 بندا لمراجعة الهوية والصلاحيات في السحابة (الفصل 6، الهوية والمصادقة وإدارة الصلاحيات)
+- مخزن سحابي مكشوف، من اكتشافه إلى أوامر إغلاقه (الفصل 10، أمن الحوسبة السحابية)
+- مراحل الهجوم على السحابة بأرقامها في MITRE ATT&CK، ليعرف القارئ أيها تراه المراقبة (الفصل 14، مراقبة الأمن والعمليات الأمنية)
+- مثال بسيط يبين كيف يستدعي نموذج لغوي أداة على خادم (الفصل 18، الذكاء الاصطناعي وأمن المعلومات)
+
+في [صفحة عن الأداة](https://siteq8.github.io/CloudMCP-Arsenal/about/ar/) موضع كل إضافة من فصول الكتاب.
+
+<br clear="both">
+
+</div>
+<!-- /about -->
+
+## License
+
+MIT. See [LICENSE](LICENSE).

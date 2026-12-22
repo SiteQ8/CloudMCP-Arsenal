@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """
-CloudMCP Arsenal: Cloud Defense MCP Server
-AI-powered defense tools that respond at machine speed.
+CloudMCP Arsenal, the defence server.
+Five tools that answer with rules, steps and checklists. They change nothing in an account: the
+steps come back as text. It answers the two MCP methods tools/list and tools/call as plain JSON over HTTP.
 
-Tools:
-  defense_rate_limit    - Detect and simulate API rate limiting
-  defense_anomaly       - Behavioral anomaly detection for cloud APIs
-  defense_containment   - Automated containment actions
-  defense_deception     - Deploy cloud honeypots/honeytokens
-  defense_threat_intel  - Map findings to threat intelligence
-  defense_compliance    - Check cloud config against CIS Benchmarks
+  defense_rate_limit   the kind of traffic behind a number of requests per minute, and a limit for it
+  defense_anomaly      a score from 0 to 100 for a list of events
+  defense_containment  the steps for an exposed bucket, a stolen key or a metadata leak
+  defense_deception    five decoys and the alert each one raises
+  defense_cis_cloud    a short list of CIS checks for AWS, Azure or Google Cloud
 
 Author: Ali AlEnezi (@SiteQ8)
 """
@@ -50,7 +49,7 @@ def defense_rate_limit(api_endpoint, requests_per_minute):
             "Deploy adaptive rate limiting (normal=60, suspicious=10, blocked=0)",
             "Log all requests for forensic analysis"
         ],
-        "mitre_defense": "M1031 — Network Intrusion Prevention",
+        "mitre_defense": "M1031 Network Intrusion Prevention",
         "timestamp": datetime.now().isoformat()
     }
 
@@ -148,11 +147,11 @@ def defense_deception(cloud_provider):
     return {
         "cloud_provider": cloud_provider,
         "honeytokens": [
-            {"type": "AWS Access Key", "deployment": "Place fake AWS keys in .env files, Git repos, S3", "detection": "CloudTrail alert on key usage", "mitre": "T1552 — Unsecured Credentials"},
-            {"type": "Honey S3 Bucket", "deployment": "Create bucket with attractive name (backup-prod, db-dump)", "detection": "S3 access logging + CloudWatch alarm", "mitre": "T1530 — Data from Cloud Storage"},
-            {"type": "Honey Database", "deployment": "Deploy decoy RDS with fake sensitive-looking data", "detection": "VPC Flow Logs + connection alerts", "mitre": "T1213 — Data from Information Repositories"},
-            {"type": "Canary Tokens", "deployment": "Embed DNS/HTTP canaries in documents and configs", "detection": "Canarytokens.org callback", "mitre": "T1005 — Data from Local System"},
-            {"type": "Honey Lambda", "deployment": "Create function with tempting name (process-payments)", "detection": "CloudWatch invocation alert", "mitre": "T1648 — Serverless Execution"}
+            {"type": "AWS Access Key", "deployment": "Place fake AWS keys in .env files, Git repos, S3", "detection": "CloudTrail alert on key usage", "mitre": "T1552 Unsecured Credentials"},
+            {"type": "Honey S3 Bucket", "deployment": "Create bucket with attractive name (backup-prod, db-dump)", "detection": "S3 access logging + CloudWatch alarm", "mitre": "T1530 Data from Cloud Storage"},
+            {"type": "Honey Database", "deployment": "Deploy decoy RDS with fake sensitive-looking data", "detection": "VPC Flow Logs + connection alerts", "mitre": "T1213 Data from Information Repositories"},
+            {"type": "Canary Tokens", "deployment": "Embed DNS/HTTP canaries in documents and configs", "detection": "Canarytokens.org callback", "mitre": "T1005 Data from Local System"},
+            {"type": "Honey Lambda", "deployment": "Create function with tempting name (process-payments)", "detection": "CloudWatch invocation alert", "mitre": "T1648 Serverless Execution"}
         ],
         "deployment_priority": "Deploy honeytokens at every layer where an attacker would look for credentials or data",
         "timestamp": datetime.now().isoformat()
@@ -198,11 +197,11 @@ def defense_cis_cloud(cloud_provider):
     }
 
 TOOLS = {
-    "defense_rate_limit": {"description": "API rate limiting analysis and AI-speed attack detection", "parameters": {"api_endpoint": {"type": "string"}, "requests_per_minute": {"type": "integer"}}},
-    "defense_anomaly": {"description": "Behavioral anomaly detection for cloud API access patterns", "parameters": {"events": {"type": "array"}}},
-    "defense_containment": {"description": "Automated containment playbook for cloud threats", "parameters": {"threat_type": {"type": "string"}, "target_resource": {"type": "string"}}},
-    "defense_deception": {"description": "Cloud honeypot and honeytoken deployment guide", "parameters": {"cloud_provider": {"type": "string"}}},
-    "defense_cis_cloud": {"description": "CIS Benchmark checks for AWS/Azure/GCP", "parameters": {"cloud_provider": {"type": "string"}}}
+    "defense_rate_limit": {"description": "The kind of traffic behind a number of requests per minute, and a limit for it", "parameters": {"api_endpoint": {"type": "string"}, "requests_per_minute": {"type": "integer"}}},
+    "defense_anomaly": {"description": "A score from 0 to 100 for a list of events", "parameters": {"events": {"type": "array"}}},
+    "defense_containment": {"description": "The containment steps for exposed_bucket, compromised_credentials or ssrf_metadata", "parameters": {"threat_type": {"type": "string"}, "target_resource": {"type": "string"}}},
+    "defense_deception": {"description": "Five decoys and the alert each one raises", "parameters": {"cloud_provider": {"type": "string"}}},
+    "defense_cis_cloud": {"description": "A short list of CIS checks for AWS, Azure or GCP", "parameters": {"cloud_provider": {"type": "string"}}}
 }
 
 class DefenseHandler(BaseHTTPRequestHandler):
@@ -239,12 +238,12 @@ class DefenseHandler(BaseHTTPRequestHandler):
             self.send_header(h, "*" if "Origin" in h else "POST, OPTIONS" if "Methods" in h else "Content-Type")
         self.end_headers()
 
-    def log_message(self, f, *a): print(f"[Defense] {datetime.now().strftime('%H:%M:%S')} — {f%a}")
+    def log_message(self, f, *a): print(f"[defence] {datetime.now().strftime('%H:%M:%S')} {f%a}")
 
 if __name__ == "__main__":
     import argparse
     p = argparse.ArgumentParser()
     p.add_argument("--port", type=int, default=9091)
     a = p.parse_args()
-    print(f"\n╔═══════════════════════════════════════════════════╗\n║  CloudMCP Arsenal — Defense Server v{VERSION}            ║\n║  5 cloud defense tools via MCP                    ║\n║  Ali AlEnezi (@SiteQ8)                            ║\n║  Port: {a.port}                                        ║\n╚═══════════════════════════════════════════════════╝\n")
+    print(f"CloudMCP Arsenal, defence server {VERSION}\n{len(TOOLS)} tools, listening on port {a.port}\n")
     HTTPServer(("0.0.0.0", a.port), DefenseHandler).serve_forever()
