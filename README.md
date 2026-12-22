@@ -86,7 +86,7 @@ Prepared for the SANS Cloud Exchange Summit 2026.
 
 CloudMCP Arsenal is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When a provider changes a command or a default setting, the steps are corrected here first and the cloud chapter follows. It adds:
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). Cloud providers change their commands and default settings often, so the steps are corrected in the defence server before the book carries them into the cloud chapter. It adds:
 
 - Twelve checks of identity and access in the cloud (chapter 6, Identity, Access and National Digital Identity)
 - A public bucket, from the moment it is found to the commands that close it (chapter 8, Network and Cloud Security, Residency and Sovereignty)
@@ -103,13 +103,13 @@ The [About page](https://siteq8.github.io/CloudMCP-Arsenal/about/) shows where e
 
 <a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-&rlm;CloudMCP Arsenal خادمان صغيران فيهما 12 أداة، يبين الأول ما يراه الغريب من حسابك السحابي، ويجيب الثاني بخطوات إغلاقه.
+&rlm;CloudMCP Arsenal خادمان صغيران فيهما 12 أداة، يبين الأول ما يراه الغريب من حسابك السحابي، ويجيب الثاني بخطوات إغلاق ما انكشف منه.
 
 أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
 
 تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-حين يغير مزود السحابة أمرا أو إعدادا تصحح الخطوات هنا أولا، ثم ينقل التصحيح إلى فصل السحابة.
+يبدل مزودو السحابة أوامرهم وإعداداتهم الافتراضية كثيرا، فتصحح الخطوات في خادم الدفاع قبل أن ينقلها الكتاب إلى فصل السحابة.
 
 - 12 بندا لمراجعة الهوية والصلاحيات في السحابة (الفصل 6، الهوية والمصادقة وإدارة الصلاحيات)
 - مخزن سحابي مكشوف، من اكتشافه إلى أوامر إغلاقه (الفصل 10، أمن الحوسبة السحابية)
