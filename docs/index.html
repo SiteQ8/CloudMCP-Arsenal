@@ -91,14 +91,16 @@ pre .k { color: var(--key); } pre .s { color: var(--text); } pre .n { color: var
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 16px 24px 16px 0; border-top: 1px solid var(--line); text-align: start; vertical-align: top; }
 thead th { padding-top: 0; border: 0; font-weight: 400; font-size: .9375rem; color: var(--soft); }
-tbody th { width: 26%; font-weight: 600; line-height: 1.5; }
+tbody th { width: 24%; font-weight: 600; line-height: 1.5; }
+.phases td:nth-child(3) { width: 32%; }
 th:last-child, td:last-child { padding-inline-end: 0; }
-td code { white-space: nowrap; color: var(--key); }
+td code { display: inline-block; margin-inline-end: 8px; white-space: nowrap; color: var(--key); }
 .id { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px var(--gap); margin-top: 32px; }
 .steps p, .know p { margin-top: 4px; color: var(--soft); }
 .know { display: grid; gap: 24px; }
+.run pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .run pre + h3 { margin-top: 28px; } .run h3 + pre { margin-top: 12px; }
 
 .foot { padding-block: 40px; background: var(--deep); border-top: 1px solid var(--line); font-size: .9375rem; }
@@ -117,12 +119,13 @@ td code { white-space: nowrap; color: var(--key); }
   .pair { grid-template-columns: minmax(0, 1fr); row-gap: 28px; margin-top: 28px; }
   .pair > div:last-child { grid-column: 1; }
   .pair > div:first-child::after { inset-inline-start: 40px; top: 100%; width: 2px; height: 28px; }
-  pre { padding: 16px; font-size: .8125rem; }
+  pre { padding: 16px; font-size: .8125rem; white-space: pre-wrap; overflow-wrap: anywhere; }
   .phases thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .phases, .phases tbody, .phases tr, .phases th, .phases td { display: block; width: auto; }
   .phases tbody th { padding: 20px 0 0; }
   .phases td { padding: 4px 0 0; border: 0; }
   .phases td:last-child { padding-bottom: 20px; }
+  .phases [data-l]::before { content: attr(data-l) ': '; color: var(--soft); }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
@@ -149,7 +152,7 @@ td code { white-space: nowrap; color: var(--key); }
     <div class="wrap">
       <h1>CloudMCP Arsenal</h1>
       <div>
-        <p class="lead">Two small Python servers with twelve tools. One shows what an outsider sees of a cloud account, and the other answers with the steps to close it.</p>
+        <p class="lead">Two small Python servers with twelve tools. One shows what an outsider sees of a cloud account, and the other answers with the steps to close what was left open.</p>
         <p class="actions"><a class="btn" href="#run">How to run them</a> <a class="text" href="#tools">See the tools</a></p>
       </div>
     </div>
@@ -198,7 +201,7 @@ td code { white-space: nowrap; color: var(--key); }
             <div><dt>defense_anomaly</dt><dd>Scores a list of events from 0 to 100 on their volume, their spread, their order and their regions.</dd></div>
             <div><dt>defense_rate_limit</dt><dd>Names the traffic behind a number of requests per minute, from a person to a flood, and suggests a limit.</dd></div>
             <div><dt>defense_deception</dt><dd>Describes five decoys, such as a false key and a bucket with a tempting name, and the alert each one raises.</dd></div>
-            <div><dt>defense_cis_cloud</dt><dd>Returns a short list of CIS checks for a provider: eight for AWS, six for Azure and six for Google Cloud.</dd></div>
+            <div><dt>defense_cis_cloud</dt><dd>Returns a short list of checks after the CIS benchmark of a provider: eight for AWS, six for Azure and six for Google Cloud.</dd></div>
           </dl>
         </div>
       </div>
@@ -208,18 +211,21 @@ td code { white-space: nowrap; color: var(--key); }
   <section class="part" id="answer" aria-labelledby="answer-h">
     <div class="wrap answer">
       <div>
-        <h2 id="answer-h">An answer as it comes</h2>
-        <p class="intro">This is what the defence server returns for a session with 400 requests an hour across 64 addresses, tried one after the other.</p>
+        <h2 id="answer-h">An answer from the defence server</h2>
+        <p class="intro">This is what it returns for a session with 400 requests an hour across 64 addresses, tried one after the other. Its advice, the time and a note on each line are left out here.</p>
         <p class="intro">The usual session it compares with is 50 requests an hour across five addresses. Change those numbers in the code to match your own traffic before you rely on the score.</p>
       </div>
-      <pre tabindex="0" aria-label="A true answer from defense_anomaly"><code>{
+      <pre tabindex="0" aria-label="A real answer from defense_anomaly, shortened"><code>{
   <span class="k">"anomalies"</span>: [
-    { <span class="k">"type"</span>: <span class="s">"Volume Spike"</span>, <span class="k">"severity"</span>: <span class="s">"HIGH"</span>,
-      <span class="k">"detail"</span>: <span class="s">"RPH 400 vs baseline 50"</span> },
-    { <span class="k">"type"</span>: <span class="s">"Endpoint Sweep"</span>, <span class="k">"severity"</span>: <span class="s">"CRITICAL"</span>,
-      <span class="k">"detail"</span>: <span class="s">"Accessing 64 unique endpoints"</span> },
-    { <span class="k">"type"</span>: <span class="s">"Sequential Scan"</span>, <span class="k">"severity"</span>: <span class="s">"HIGH"</span>,
-      <span class="k">"detail"</span>: <span class="s">"Systematic enumeration pattern detected"</span> }
+    { <span class="k">"type"</span>: <span class="s">"Volume Spike"</span>,
+      <span class="k">"severity"</span>: <span class="s">"HIGH"</span>,
+      <span class="k">"detail"</span>: <span class="s">"400 requests an hour, where 50 is usual"</span> },
+    { <span class="k">"type"</span>: <span class="s">"Endpoint Sweep"</span>,
+      <span class="k">"severity"</span>: <span class="s">"CRITICAL"</span>,
+      <span class="k">"detail"</span>: <span class="s">"64 addresses in one session, where 5 is usual"</span> },
+    { <span class="k">"type"</span>: <span class="s">"Sequential Scan"</span>,
+      <span class="k">"severity"</span>: <span class="s">"HIGH"</span>,
+      <span class="k">"detail"</span>: <span class="s">"The addresses were tried one after the other"</span> }
   ],
   <span class="k">"risk_score"</span>: <span class="n">95</span>,
   <span class="k">"risk_level"</span>: <span class="s">"CRITICAL"</span>
@@ -235,12 +241,12 @@ td code { white-space: nowrap; color: var(--key); }
         <table class="phases">
           <thead><tr><th scope="col">Phase</th><th scope="col">What the attacker wants</th><th scope="col">Tools here that show it</th><th scope="col">ATT&amp;CK</th></tr></thead>
           <tbody>
-            <tr><th scope="row">1. Identify the provider</th><td>To know whose cloud it is</td><td><code>cloud_dns_provider</code> <code>cloud_waf_detect</code></td><td class="id">T1590</td></tr>
-            <tr><th scope="row">2. Map the surface</th><td>Buckets, functions and interfaces that answer</td><td><code>cloud_s3_enum</code> <code>cloud_cert_transparency</code></td><td class="id">T1595</td></tr>
-            <tr><th scope="row">3. Collect credentials</th><td>Keys in files, and roles from the metadata service</td><td><code>cloud_metadata</code> <code>cloud_s3_enum</code></td><td class="id">T1552.005</td></tr>
-            <tr><th scope="row">4. Get in</th><td>A weak service, or a key that works</td><td>None</td><td class="id">T1190</td></tr>
-            <tr><th scope="row">5. Move and rise</th><td>Other accounts, by way of roles and policies</td><td>None</td><td class="id">T1078.004</td></tr>
-            <tr><th scope="row">6. Take the data</th><td>Copies of storage, snapshots and logs</td><td>None</td><td class="id">T1537</td></tr>
+            <tr><th scope="row">1. Identify the provider</th><td>To know whose cloud it is</td><td data-l="Tools"><code>cloud_dns_provider</code> <code>cloud_waf_detect</code> <code>cloud_cert_transparency</code></td><td class="id" data-l="ATT&amp;CK">T1590</td></tr>
+            <tr><th scope="row">2. Map the surface</th><td>Buckets, functions and APIs that answer</td><td data-l="Tools"><code>cloud_s3_enum</code> <code>cloud_cert_transparency</code></td><td class="id" data-l="ATT&amp;CK">T1595</td></tr>
+            <tr><th scope="row">3. Collect credentials</th><td>Keys in files, and roles from the metadata service</td><td data-l="Tools"><code>cloud_metadata</code> <code>cloud_s3_enum</code></td><td class="id" data-l="ATT&amp;CK">T1552.005</td></tr>
+            <tr><th scope="row">4. Get in</th><td>A weak service, or a key that works</td><td data-l="Tools">None</td><td class="id" data-l="ATT&amp;CK">T1190</td></tr>
+            <tr><th scope="row">5. Move and rise</th><td>Other accounts, by way of roles and policies</td><td data-l="Tools">None</td><td class="id" data-l="ATT&amp;CK">T1078.004</td></tr>
+            <tr><th scope="row">6. Take the data</th><td>Copies of storage, snapshots and logs</td><td data-l="Tools">None</td><td class="id" data-l="ATT&amp;CK">T1537</td></tr>
           </tbody>
         </table>
       </div>
@@ -265,7 +271,7 @@ td code { white-space: nowrap; color: var(--key); }
   <section class="part" id="run" aria-labelledby="run-h">
     <div class="wrap">
       <h2 id="run-h">Run them</h2>
-      <p class="intro">Python 3.9 or later is enough, with no library to install. The DNS tool also needs the dig command.</p>
+      <p class="intro">Python 3.9 or later is enough, with no library to install. The DNS tool also needs the <code>dig</code> command. A server keeps its window, so start the second one in another.</p>
       <div class="two">
         <div class="run">
           <pre tabindex="0" aria-label="Commands to start the servers"><code>git clone https://github.com/SiteQ8/CloudMCP-Arsenal.git
@@ -287,8 +293,8 @@ python3 scripts/defenses/cloud_defense_server.py</code></pre>
 }'</code></pre>
         </div>
         <div class="know">
-          <div><h3>Keep the ports to yourself</h3><p>Each server listens on this machine only and refuses other websites. It asks for no password, so open it with --host only where nobody else can reach it.</p></div>
-          <div><h3>It speaks part of the protocol</h3><p>The servers answer two methods of MCP, tools/list and tools/call, as plain JSON over HTTP. A client that expects the full handshake needs a small bridge.</p></div>
+          <div><h3>Keep the ports to yourself</h3><p>Each server listens on this machine only and refuses other websites. It asks for no password, so open it with <code>--host</code> only where nobody else can reach it.</p></div>
+          <div><h3>It speaks part of the protocol</h3><p>MCP is the Model Context Protocol, by which a language model calls tools. The servers answer two of its methods, <code>tools/list</code> and <code>tools/call</code>, as plain JSON over HTTP. A client that expects the full handshake needs a small bridge.</p></div>
           <div><h3>Complete the commands</h3><p>The commands are for the AWS command line. What the tool cannot know, such as your account number, stays in capitals and is listed beside the command.</p></div>
           <div><h3>Ask only about what is yours</h3><p>The recon tools contact real addresses. Use them on accounts and domains you own, or with written permission.</p></div>
         </div>
@@ -323,9 +329,9 @@ python3 scripts/defenses/cloud_defense_server.py</code></pre>
   <div class="sq-card">
     <p class="sq-n"></p>
     <div aria-live="polite">
-      <div class="sq-step" data-at="#pairs" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الملاحظة وعلاجها</span><span data-l="en" lang="en" dir="ltr">A finding and its answer</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اقرأ كل صف من أوله إلى آخره، ففي جانب ما وجده الخادم الأول وفي الآخر خطوات الثاني.</span><span data-l="en" lang="en" dir="ltr">Read each row across: what the first server found on one side, and the steps of the second on the other.</span></p></div>
-      <div class="sq-step" data-at="#tools" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الأدوات</span><span data-l="en" lang="en" dir="ltr">The twelve tools</span></h2><p><span data-l="ar" lang="ar" dir="rtl">سبع أدوات للاستطلاع وخمس للدفاع، وأمام كل أداة وصف عملها.</span><span data-l="en" lang="en" dir="ltr">Seven for recon and five for defence, each with what it really does.</span></p></div>
-      <div class="sq-step" data-at="#answer" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الجواب كما يصل</span><span data-l="en" lang="en" dir="ltr">An answer as it comes</span></h2><p><span data-l="ar" lang="ar" dir="rtl">هذا جواب حقيقي من خادم الدفاع عن جلسة أسرع من المعتاد.</span><span data-l="en" lang="en" dir="ltr">A real answer from the defence server about a session that is faster than usual.</span></p></div>
+      <div class="sq-step" data-at="#pairs" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الملاحظة وعلاجها</span><span data-l="en" lang="en" dir="ltr">A finding and its answer</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اقرأ كل صف من أوله إلى آخره، ففي جانب منه ما وجده الخادم الأول وفي الجانب الآخر خطوات الثاني.</span><span data-l="en" lang="en" dir="ltr">Read each row across: what the first server found on one side, and the steps of the second on the other.</span></p></div>
+      <div class="sq-step" data-at="#tools" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الأدوات</span><span data-l="en" lang="en" dir="ltr">The twelve tools</span></h2><p><span data-l="ar" lang="ar" dir="rtl">سبع أدوات للاستطلاع وخمس للدفاع، وتحت كل أداة وصف عملها.</span><span data-l="en" lang="en" dir="ltr">Seven for recon and five for defence, each with a line on what it does.</span></p></div>
+      <div class="sq-step" data-at="#answer" hidden><h2><span data-l="ar" lang="ar" dir="rtl">جواب من خادم الدفاع</span><span data-l="en" lang="en" dir="ltr">An answer from the server</span></h2><p><span data-l="ar" lang="ar" dir="rtl">هذا جوابه الحقيقي عن جلسة أسرع من المعتاد، وقد اختصرت بعض حقوله.</span><span data-l="en" lang="en" dir="ltr">What it really says about a session that is faster than usual, with some of its fields left out.</span></p></div>
       <div class="sq-step" data-at="#phases" hidden><h2><span data-l="ar" lang="ar" dir="rtl">مراحل الهجوم</span><span data-l="en" lang="en" dir="ltr">The phases</span></h2><p><span data-l="ar" lang="ar" dir="rtl">قارن أرقام التقنيات بما تراه المراقبة عندك.</span><span data-l="en" lang="en" dir="ltr">Compare the technique numbers with what your own monitoring sees.</span></p></div>
       <div class="sq-step" data-at="#run" hidden><h2><span data-l="ar" lang="ar" dir="rtl">التشغيل</span><span data-l="en" lang="en" dir="ltr">Run them</span></h2><p><span data-l="ar" lang="ar" dir="rtl">شغل كل خادم في نافذة، ثم اطلب منه قائمة أدواته.</span><span data-l="en" lang="en" dir="ltr">Start each server in its own window, then ask it for its list of tools.</span></p></div>
     </div>

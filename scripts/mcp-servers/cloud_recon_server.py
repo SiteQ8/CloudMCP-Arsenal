@@ -25,10 +25,8 @@ import re, sys
 
 VERSION = "1.0"
 
-# ═══ CLOUD TOOLS ═══
-
 def cloud_s3_enum(bucket_name):
-    """Enumerate S3 bucket: check existence, permissions, listing"""
+    """An S3 bucket: whether it exists, lists its files or holds sensitive names"""
     results = {"bucket": bucket_name, "findings": [], "risk": "UNKNOWN"}
     urls = [
         f"https://{bucket_name}.s3.amazonaws.com",
@@ -41,29 +39,29 @@ def cloud_s3_enum(bucket_name):
             resp = urllib.request.urlopen(req, timeout=8)
             body = resp.read(2048).decode(errors="ignore")
             if "<ListBucketResult" in body:
-                results["findings"].append({"severity": "CRITICAL", "finding": f"Bucket {bucket_name} allows public LIST", "evidence": body[:200]})
+                results["findings"].append({"severity": "CRITICAL", "finding": f"Anyone can list the files of the bucket {bucket_name}", "evidence": body[:200]})
                 results["risk"] = "CRITICAL"
             elif resp.status == 200:
-                results["findings"].append({"severity": "HIGH", "finding": f"Bucket {bucket_name} is publicly accessible"})
+                results["findings"].append({"severity": "HIGH", "finding": f"Anyone can open the bucket {bucket_name}"})
                 results["risk"] = "HIGH"
             break
         except urllib.error.HTTPError as e:
             if e.code == 403:
-                results["findings"].append({"severity": "INFO", "finding": f"Bucket exists but access denied (403)"})
+                results["findings"].append({"severity": "INFO", "finding": "The bucket exists and refuses strangers (403)"})
                 results["risk"] = "LOW"
             elif e.code == 404:
-                results["findings"].append({"severity": "INFO", "finding": "Bucket does not exist"})
+                results["findings"].append({"severity": "INFO", "finding": "There is no bucket of this name"})
         except Exception as e:
             results["findings"].append({"severity": "INFO", "finding": str(e)})
 
-    # Check common sensitive paths
+    # the six names that are asked for
     for path in [".env", "config.json", "credentials", "backup.sql", "database.sql", ".git/HEAD"]:
         try:
             url = f"https://{bucket_name}.s3.amazonaws.com/{path}"
             req = urllib.request.Request(url, method="HEAD")
             resp = urllib.request.urlopen(req, timeout=5)
             if resp.status == 200:
-                results["findings"].append({"severity": "CRITICAL", "finding": f"Sensitive file exposed: {path}", "url": url})
+                results["findings"].append({"severity": "CRITICAL", "finding": f"Anyone can read the file {path}", "url": url})
                 results["risk"] = "CRITICAL"
         except Exception:
             pass
@@ -72,7 +70,7 @@ def cloud_s3_enum(bucket_name):
     return results
 
 def cloud_metadata(target_url):
-    """Probe cloud metadata service: SSRF attack vector"""
+    """The metadata addresses of four providers, asked from this machine"""
     results = {"target": target_url, "findings": [], "cloud_provider": "unknown"}
 
     metadata_endpoints = {
@@ -95,7 +93,7 @@ def cloud_metadata(target_url):
                 results["cloud_provider"] = provider
                 results["findings"].append({
                     "severity": "CRITICAL",
-                    "finding": f"Metadata service accessible: {provider}",
+                    "finding": f"The metadata service of {provider} answers",
                     "endpoint": ep,
                     "data_sample": body[:200]
                 })
@@ -103,14 +101,14 @@ def cloud_metadata(target_url):
                 pass
 
     if not results["findings"]:
-        results["findings"].append({"severity": "INFO", "finding": "No metadata service detected (not running in cloud or properly restricted)"})
+        results["findings"].append({"severity": "INFO", "finding": "No metadata service answered: this machine is not in a cloud, or the service is restricted"})
 
     results["mitre"] = "T1552.005 Cloud Instance Metadata API"
     results["timestamp"] = datetime.now().isoformat()
     return results
 
 def cloud_cert_transparency(domain):
-    """Search Certificate Transparency logs for subdomains"""
+    """Names under a domain in the public certificate logs"""
     results = {"domain": domain, "certificates": [], "subdomains": set()}
 
     try:
@@ -133,7 +131,7 @@ def cloud_cert_transparency(domain):
         results["total_certs"] = len(data)
         results["unique_subdomains"] = len(results["subdomains"])
 
-        # Identify cloud services
+        # the names that point to a cloud service
         cloud_indicators = {
             "s3": "AWS S3", "cloudfront": "AWS CloudFront", "elasticbeanstalk": "AWS EB",
             "azurewebsites": "Azure", "blob.core": "Azure Blob", "cloudapp": "Azure VM",
@@ -153,7 +151,7 @@ def cloud_cert_transparency(domain):
     return results
 
 def cloud_waf_detect(url):
-    """Detect WAF/CDN protecting target"""
+    """The firewall or content network in front of a page, from its headers"""
     results = {"url": url, "waf_detected": False, "findings": []}
 
     try:
@@ -182,7 +180,7 @@ def cloud_waf_detect(url):
                         "value": headers.get(h, headers.get(h.title(), ""))
                     })
 
-        # Check server header
+        # some name themselves in the Server header
         server = headers.get("Server", headers.get("server", ""))
         if server:
             results["server"] = server
@@ -203,7 +201,7 @@ def cloud_waf_detect(url):
     return results
 
 def cloud_dns_provider(domain):
-    """Detect cloud provider from DNS records"""
+    """The provider behind a domain, from its DNS records"""
     results = {"domain": domain, "providers": [], "records": {}}
 
     cloud_patterns = {
@@ -232,9 +230,9 @@ def cloud_dns_provider(domain):
     return results
 
 def cloud_iam_misconfig():
-    """Check common IAM misconfigurations (educational/checklist)"""
+    """A checklist of 12 identity settings"""
     return {
-        "title": "Cloud IAM Misconfiguration Checklist",
+        "title": "Checklist of identity settings in the cloud",
         "checks": [
             {"id": "IAM-001", "check": "Root account MFA enabled", "severity": "CRITICAL", "cloud": "AWS"},
             {"id": "IAM-002", "check": "No access keys for root account", "severity": "CRITICAL", "cloud": "AWS"},
@@ -254,43 +252,43 @@ def cloud_iam_misconfig():
     }
 
 def cloud_attack_playbook(target, findings):
-    """Generate cloud-specific attack playbook from findings"""
+    """The six phases of a cloud attack with their ATT&CK numbers, and a risk level from the findings"""
     playbook = {"target": target, "phases": [], "risk": "UNKNOWN"}
 
     playbook["phases"] = [
         {
-            "phase": "1. Cloud Provider Identification",
-            "objective": "Determine cloud infrastructure",
+            "phase": "1. Identify the provider",
+            "objective": "To know whose cloud it is",
             "tools": ["cloud_dns_provider", "cloud_waf_detect", "cloud_cert_transparency"],
             "mitre": "T1590 Gather Victim Network Information"
         },
         {
-            "phase": "2. Attack Surface Mapping",
-            "objective": "Enumerate cloud resources (buckets, functions, APIs)",
-            "tools": ["cloud_s3_enum", "cloud_cert_transparency", "recon_ports"],
+            "phase": "2. Map the surface",
+            "objective": "Buckets, functions and APIs that answer",
+            "tools": ["cloud_s3_enum", "cloud_cert_transparency"],
             "mitre": "T1595 Active Scanning"
         },
         {
-            "phase": "3. Credential Harvesting",
-            "objective": "Find exposed credentials, metadata, keys",
-            "tools": ["cloud_metadata", "cloud_s3_enum (sensitive files)"],
+            "phase": "3. Collect credentials",
+            "objective": "Keys in files, and roles from the metadata service",
+            "tools": ["cloud_metadata", "cloud_s3_enum"],
             "mitre": "T1552.005 Cloud Instance Metadata API"
         },
         {
-            "phase": "4. Initial Access",
-            "objective": "Exploit misconfigured services or stolen credentials",
+            "phase": "4. Get in",
+            "objective": "A weak service, or a key that works",
             "tools": ["Exposed APIs", "Default credentials", "SSRF to metadata"],
             "mitre": "T1190 Exploit Public-Facing Application"
         },
         {
-            "phase": "5. Lateral Movement & Privilege Escalation",
-            "objective": "Move across cloud accounts and escalate",
+            "phase": "5. Move and rise",
+            "objective": "Other accounts, by way of roles and policies",
             "tools": ["IAM policy abuse", "Cross-account roles", "Service account impersonation"],
             "mitre": "T1078.004 Cloud Accounts"
         },
         {
-            "phase": "6. Data Exfiltration",
-            "objective": "Extract sensitive data from cloud storage",
+            "phase": "6. Take the data",
+            "objective": "Copies of storage, snapshots and logs",
             "tools": ["S3 sync", "Database snapshots", "Log downloads"],
             "mitre": "T1537 Transfer Data to Cloud Account"
         }
@@ -308,14 +306,12 @@ def cloud_attack_playbook(target, findings):
     return playbook
 
 
-# ═══ MCP SERVER ═══
-
 TOOLS = {
     "cloud_s3_enum": {"description": "An S3 bucket: whether it exists, lists its files or holds sensitive names", "parameters": {"bucket_name": {"type": "string"}}},
     "cloud_metadata": {"description": "The metadata addresses of AWS, Google Cloud, Azure and DigitalOcean, asked from the machine of this server", "parameters": {"target_url": {"type": "string"}}},
     "cloud_cert_transparency": {"description": "Names under a domain in the certificate logs, with the cloud services among them", "parameters": {"domain": {"type": "string"}}},
-    "cloud_waf_detect": {"description": "WAF/CDN detection and fingerprinting (Cloudflare, AWS WAF, Akamai, Azure FD)", "parameters": {"url": {"type": "string"}}},
-    "cloud_dns_provider": {"description": "Cloud provider detection from DNS records", "parameters": {"domain": {"type": "string"}}},
+    "cloud_waf_detect": {"description": "The firewall or content network in front of a page, from its headers", "parameters": {"url": {"type": "string"}}},
+    "cloud_dns_provider": {"description": "The provider behind a domain, from its DNS records", "parameters": {"domain": {"type": "string"}}},
     "cloud_iam_misconfig": {"description": "Checklist of 12 identity settings for AWS, Azure and Google Cloud", "parameters": {}},
     "cloud_attack_playbook": {"description": "The six phases of a cloud attack with their ATT&CK numbers, and a risk level from the findings", "parameters": {"target": {"type": "string"}, "findings": {"type": "array"}}},
 }

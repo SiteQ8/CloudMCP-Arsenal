@@ -8,7 +8,7 @@ steps come back as text. It answers the two MCP methods tools/list and tools/cal
   defense_anomaly      a score from 0 to 100 for a list of events
   defense_containment  the steps for an exposed bucket, a stolen key or a metadata leak
   defense_deception    five decoys and the alert each one raises
-  defense_cis_cloud    a short list of CIS checks for AWS, Azure or Google Cloud
+  defense_cis_cloud    a short list of checks after the CIS benchmark of AWS, Azure or Google Cloud
 
 Author: Ali AlEnezi (@SiteQ8)
 """
@@ -23,7 +23,7 @@ from datetime import datetime, timezone
 VERSION = "1.0"
 
 def defense_rate_limit(api_endpoint, requests_per_minute):
-    """Analyze API rate limiting configuration"""
+    """The kind of traffic behind a number of requests per minute, and a limit for it"""
     thresholds = {
         "normal_user": 60,
         "ai_agent_recon": 300,
@@ -40,23 +40,24 @@ def defense_rate_limit(api_endpoint, requests_per_minute):
         "rpm_observed": requests_per_minute,
         "classification": classification,
         "recommendation": {
-            "normal_user": "No action needed",
-            "ai_agent_recon": "ALERT: AI agent reconnaissance detected. Apply progressive rate limiting.",
-            "ai_agent_brute": "BLOCK: AI agent brute force. Enable CAPTCHA + exponential backoff.",
-            "ddos": "EMERGENCY: DDoS-level traffic. Activate WAF rules + GeoIP blocking."
-        }.get(classification, "Monitor"),
+            "normal_user": "Nothing to do",
+            "ai_agent_recon": "Faster than a person. Slow this source down step by step.",
+            "ai_agent_brute": "A program that guesses. Ask for a CAPTCHA, and make each new attempt wait longer than the last.",
+            "ddos": "A flood. Turn on the rules of the firewall, and block the regions you do not serve."
+        }.get(classification, "Nothing to do"),
         "defense_actions": [
-            f"Set rate limit to {min(requests_per_minute // 2, 100)} RPM for this endpoint",
-            "Enable request fingerprinting (TLS JA3, User-Agent analysis)",
-            "Deploy adaptive rate limiting (normal=60, suspicious=10, blocked=0)",
-            "Log all requests for forensic analysis"
+            # never under the 60 a minute that a person may use
+            f"Limit this address to {max(60, min(requests_per_minute // 2, 100))} requests a minute",
+            "Tell clients apart by their TLS fingerprint (JA3) and User-Agent",
+            "Allow 60 a minute for normal use, 10 for a suspicious source and none for a blocked one",
+            "Keep a log of every request"
         ],
         "mitre_defense": "M1031 Network Intrusion Prevention",
         "timestamp": datetime.now().isoformat()
     }
 
 def defense_anomaly(events):
-    """Behavioral anomaly detection for cloud API access patterns"""
+    """A score from 0 to 100 for a list of events, against a usual session"""
     baseline = {
         "avg_requests_per_hour": 50,
         "unique_endpoints_per_session": 5,
@@ -69,19 +70,19 @@ def defense_anomaly(events):
 
     for event in events:
         if event.get("requests_per_hour", 0) > baseline["avg_requests_per_hour"] * 5:
-            anomalies.append({"type": "Volume Spike", "severity": "HIGH", "detail": f"RPH {event['requests_per_hour']} vs baseline {baseline['avg_requests_per_hour']}", "indicator": "AI agent rapid enumeration"})
+            anomalies.append({"type": "Volume Spike", "severity": "HIGH", "detail": f"{event['requests_per_hour']} requests an hour, where {baseline['avg_requests_per_hour']} is usual", "indicator": "A program that lists quickly"})
             risk_score += 30
 
         if event.get("unique_endpoints", 0) > baseline["unique_endpoints_per_session"] * 10:
-            anomalies.append({"type": "Endpoint Sweep", "severity": "CRITICAL", "detail": f"Accessing {event['unique_endpoints']} unique endpoints", "indicator": "Automated API discovery"})
+            anomalies.append({"type": "Endpoint Sweep", "severity": "CRITICAL", "detail": f"{event['unique_endpoints']} addresses in one session, where {baseline['unique_endpoints_per_session']} is usual", "indicator": "A program looking for what exists"})
             risk_score += 40
 
         if event.get("sequential_scanning", False):
-            anomalies.append({"type": "Sequential Scan", "severity": "HIGH", "detail": "Systematic enumeration pattern detected", "indicator": "Tool-driven reconnaissance"})
+            anomalies.append({"type": "Sequential Scan", "severity": "HIGH", "detail": "The addresses were tried one after the other", "indicator": "A scanning tool"})
             risk_score += 25
 
         if event.get("multi_region", False):
-            anomalies.append({"type": "Geographic Anomaly", "severity": "MEDIUM", "detail": "Requests from multiple regions simultaneously", "indicator": "Distributed attack or proxy chain"})
+            anomalies.append({"type": "Geographic Anomaly", "severity": "MEDIUM", "detail": "Requests from several regions at the same time", "indicator": "Several machines, or a chain of proxies"})
             risk_score += 15
 
     return {
@@ -89,10 +90,10 @@ def defense_anomaly(events):
         "risk_score": min(risk_score, 100),
         "risk_level": "CRITICAL" if risk_score >= 70 else "HIGH" if risk_score >= 40 else "MEDIUM" if risk_score >= 20 else "LOW",
         "recommended_actions": [
-            "Isolate affected service accounts" if risk_score >= 70 else "Increase monitoring",
-            "Enable enhanced logging for all cloud APIs",
-            "Review IAM permissions for principle of least privilege",
-            "Deploy cloud honeytokens near high-value assets"
+            "Isolate the service accounts involved" if risk_score >= 70 else "Watch these accounts more closely",
+            "Turn on full logging for the cloud APIs",
+            "Cut each account down to the permissions it needs",
+            "Put decoys near what matters most"
         ],
         "timestamp": datetime.now().isoformat()
     }
@@ -121,43 +122,43 @@ def defense_containment(threat_type, target_resource):
             "actions": [
                 step(1, "Block public access to the bucket", True, "aws", "s3api", "put-public-access-block", "--bucket", bucket,
                      "--public-access-block-configuration", "BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true"),
-                step(2, "Enable access logging", True, "aws", "s3api", "put-bucket-logging", "--bucket", bucket,
+                step(2, "Turn on access logging", True, "aws", "s3api", "put-bucket-logging", "--bucket", bucket,
                      "--bucket-logging-status", compact({"LoggingEnabled": {"TargetBucket": "LOG_BUCKET", "TargetPrefix": f"{bucket}/"}})),
-                step(3, "Scan for data exposure", True, "aws", "macie2", "create-classification-job", "--job-type", "ONE_TIME", "--name", f"exposed-{bucket}",
+                step(3, "Scan the contents for sensitive data", True, "aws", "macie2", "create-classification-job", "--job-type", "ONE_TIME", "--name", f"exposed-{bucket}",
                      "--s3-job-definition", compact({"bucketDefinitions": [{"accountId": "ACCOUNT_ID", "buckets": [bucket]}]})),
-                step(4, "Notify security team", True, "aws", "sns", "publish", "--topic-arn", "TOPIC_ARN",
+                step(4, "Tell the security team", True, "aws", "sns", "publish", "--topic-arn", "TOPIC_ARN",
                      "--message", f"The bucket {bucket} was public and is now blocked"),
-                step(5, "Review bucket contents for sensitive data", False)
+                step(5, "Review the files by hand", False)
             ],
             "sla": "15 minutes"
         },
         "compromised_credentials": {
             "actions": [
-                step(1, "Disable access key immediately", True, "aws", "iam", "update-access-key", "--user-name", "USER_NAME", "--access-key-id", key, "--status", "Inactive"),
+                step(1, "Disable the access key", True, "aws", "iam", "update-access-key", "--user-name", "USER_NAME", "--access-key-id", key, "--status", "Inactive"),
                 # the policy refuses every session that began before now
                 step(2, "Revoke the sessions of each role the key could use", True, "aws", "iam", "put-role-policy", "--role-name", "ROLE_NAME",
                      "--policy-name", "AWSRevokeOlderSessions", "--policy-document",
                      compact({"Version": "2012-10-17", "Statement": [{"Effect": "Deny", "Action": ["*"], "Resource": ["*"],
                                                                       "Condition": {"DateLessThan": {"aws:TokenIssueTime": now}}}]})),
-                step(3, "Analyze CloudTrail for unauthorized activity", True),
-                step(4, "Rotate all credentials for affected account", False),
-                step(5, "Forensic analysis of affected resources", False)
+                step(3, "Read CloudTrail for what the key was used for", True),
+                step(4, "Rotate the other credentials of the account", False),
+                step(5, "Examine the resources that were touched", False)
             ],
             "sla": "5 minutes"
         },
         "ssrf_metadata": {
             "actions": [
-                step(1, "Enable IMDSv2 (require token)", True, "aws", "ec2", "modify-instance-metadata-options", "--instance-id", instance, "--http-tokens", "required"),
-                step(2, "Update security group to restrict outbound", True),
-                step(3, "Patch application SSRF vulnerability", False),
-                step(4, "Rotate instance role credentials", True),
-                step(5, "Review all instances for IMDSv1 usage", True)
+                step(1, "Require IMDSv2, which asks for a token first", True, "aws", "ec2", "modify-instance-metadata-options", "--instance-id", instance, "--http-tokens", "required"),
+                step(2, "Restrict outbound traffic in the security group", True),
+                step(3, "Fix the SSRF fault in the application", False),
+                step(4, "Rotate the credentials of the instance role", True),
+                step(5, "Check every other instance for IMDSv1", True)
             ],
             "sla": "10 minutes"
         }
     }
 
-    pb = playbooks.get(threat_type, {"actions": [step(1, "Escalate to security team", False)], "sla": "30 minutes"})
+    pb = playbooks.get(threat_type, {"actions": [step(1, "Hand it to the security team", False)], "sla": "30 minutes"})
 
     return {
         "threat_type": threat_type,
@@ -170,48 +171,48 @@ def defense_containment(threat_type, target_resource):
     }
 
 def defense_deception(cloud_provider):
-    """Cloud honeypot/honeytoken deployment guide"""
+    """Five decoys, where to put each one and what tells you it was touched"""
     return {
         "cloud_provider": cloud_provider,
         "honeytokens": [
-            {"type": "AWS Access Key", "deployment": "Place fake AWS keys in .env files, Git repos, S3", "detection": "CloudTrail alert on key usage", "mitre": "T1552 Unsecured Credentials"},
-            {"type": "Honey S3 Bucket", "deployment": "Create bucket with attractive name (backup-prod, db-dump)", "detection": "S3 access logging + CloudWatch alarm", "mitre": "T1530 Data from Cloud Storage"},
-            {"type": "Honey Database", "deployment": "Deploy decoy RDS with fake sensitive-looking data", "detection": "VPC Flow Logs + connection alerts", "mitre": "T1213 Data from Information Repositories"},
-            {"type": "Canary Tokens", "deployment": "Embed DNS/HTTP canaries in documents and configs", "detection": "Canarytokens.org callback", "mitre": "T1005 Data from Local System"},
-            {"type": "Honey Lambda", "deployment": "Create function with tempting name (process-payments)", "detection": "CloudWatch invocation alert", "mitre": "T1648 Serverless Execution"}
+            {"type": "AWS Access Key", "deployment": "A false AWS key in an .env file, a Git repository or a bucket", "detection": "A CloudTrail alert when the key is used", "mitre": "T1552 Unsecured Credentials"},
+            {"type": "Honey S3 Bucket", "deployment": "A bucket with a tempting name, such as backup-prod or db-dump", "detection": "The access log of S3, with a CloudWatch alarm", "mitre": "T1530 Data from Cloud Storage"},
+            {"type": "Honey Database", "deployment": "A decoy RDS database filled with invented records", "detection": "VPC flow logs, and an alert on any connection", "mitre": "T1213 Data from Information Repositories"},
+            {"type": "Canary Tokens", "deployment": "A DNS or HTTP canary inside documents and settings files", "detection": "A call to Canarytokens.org when it is opened", "mitre": "T1005 Data from Local System"},
+            {"type": "Honey Lambda", "deployment": "A function with a tempting name, such as process-payments", "detection": "A CloudWatch alert when it is invoked", "mitre": "T1648 Serverless Execution"}
         ],
-        "deployment_priority": "Deploy honeytokens at every layer where an attacker would look for credentials or data",
+        "deployment_priority": "Put one wherever an intruder would look for keys or data",
         "timestamp": datetime.now().isoformat()
     }
 
 def defense_cis_cloud(cloud_provider):
-    """CIS Benchmark checks for cloud environments"""
+    """A short list of checks after the CIS benchmark. The numbers are our own, because those of CIS change from one edition to the next"""
     checks = {
         "AWS": [
-            {"id": "CIS-1.1", "check": "Root account MFA", "status": "CHECK", "severity": "CRITICAL"},
-            {"id": "CIS-1.4", "check": "No root access keys", "status": "CHECK", "severity": "CRITICAL"},
-            {"id": "CIS-2.1", "check": "CloudTrail enabled all regions", "status": "CHECK", "severity": "CRITICAL"},
-            {"id": "CIS-2.6", "check": "S3 bucket access logging", "status": "CHECK", "severity": "HIGH"},
-            {"id": "CIS-3.1", "check": "CloudWatch log metric filters", "status": "CHECK", "severity": "MEDIUM"},
-            {"id": "CIS-4.1", "check": "No unrestricted SSH (0.0.0.0/0)", "status": "CHECK", "severity": "CRITICAL"},
-            {"id": "CIS-4.3", "check": "Default VPC not in use", "status": "CHECK", "severity": "HIGH"},
-            {"id": "CIS-5.1", "check": "Network ACLs configured", "status": "CHECK", "severity": "MEDIUM"}
+            {"id": "AWS-1", "check": "Root account MFA", "status": "CHECK", "severity": "CRITICAL"},
+            {"id": "AWS-2", "check": "No root access keys", "status": "CHECK", "severity": "CRITICAL"},
+            {"id": "AWS-3", "check": "CloudTrail enabled in all regions", "status": "CHECK", "severity": "CRITICAL"},
+            {"id": "AWS-4", "check": "S3 bucket access logging", "status": "CHECK", "severity": "HIGH"},
+            {"id": "AWS-5", "check": "CloudWatch log metric filters", "status": "CHECK", "severity": "MEDIUM"},
+            {"id": "AWS-6", "check": "No unrestricted SSH (0.0.0.0/0)", "status": "CHECK", "severity": "CRITICAL"},
+            {"id": "AWS-7", "check": "Default VPC not in use", "status": "CHECK", "severity": "HIGH"},
+            {"id": "AWS-8", "check": "Network ACLs configured", "status": "CHECK", "severity": "MEDIUM"}
         ],
         "Azure": [
-            {"id": "CIS-1.1", "check": "MFA for privileged users", "status": "CHECK", "severity": "CRITICAL"},
-            {"id": "CIS-1.3", "check": "No guest users with owner role", "status": "CHECK", "severity": "HIGH"},
-            {"id": "CIS-2.1", "check": "Azure Defender enabled", "status": "CHECK", "severity": "HIGH"},
-            {"id": "CIS-3.1", "check": "Storage account public access disabled", "status": "CHECK", "severity": "CRITICAL"},
-            {"id": "CIS-4.1", "check": "NSG flow logs enabled", "status": "CHECK", "severity": "MEDIUM"},
-            {"id": "CIS-5.1", "check": "Activity log alert for policy changes", "status": "CHECK", "severity": "HIGH"}
+            {"id": "AZURE-1", "check": "MFA for privileged users", "status": "CHECK", "severity": "CRITICAL"},
+            {"id": "AZURE-2", "check": "No guest users with the owner role", "status": "CHECK", "severity": "HIGH"},
+            {"id": "AZURE-3", "check": "Microsoft Defender for Cloud enabled", "status": "CHECK", "severity": "HIGH"},
+            {"id": "AZURE-4", "check": "Public access to storage accounts disabled", "status": "CHECK", "severity": "CRITICAL"},
+            {"id": "AZURE-5", "check": "Network flow logs enabled", "status": "CHECK", "severity": "MEDIUM"},
+            {"id": "AZURE-6", "check": "Activity log alert for policy changes", "status": "CHECK", "severity": "HIGH"}
         ],
         "GCP": [
-            {"id": "CIS-1.1", "check": "Corporate login used (no Gmail)", "status": "CHECK", "severity": "HIGH"},
-            {"id": "CIS-1.4", "check": "Service account keys rotated", "status": "CHECK", "severity": "HIGH"},
-            {"id": "CIS-2.1", "check": "Cloud audit logging enabled", "status": "CHECK", "severity": "CRITICAL"},
-            {"id": "CIS-3.1", "check": "Default network not used", "status": "CHECK", "severity": "HIGH"},
-            {"id": "CIS-4.1", "check": "GCS buckets not public", "status": "CHECK", "severity": "CRITICAL"},
-            {"id": "CIS-5.1", "check": "Cloud Monitoring alerts configured", "status": "CHECK", "severity": "MEDIUM"}
+            {"id": "GCP-1", "check": "Corporate login used (no Gmail)", "status": "CHECK", "severity": "HIGH"},
+            {"id": "GCP-2", "check": "Service account keys rotated", "status": "CHECK", "severity": "HIGH"},
+            {"id": "GCP-3", "check": "Cloud audit logging enabled", "status": "CHECK", "severity": "CRITICAL"},
+            {"id": "GCP-4", "check": "Default network not used", "status": "CHECK", "severity": "HIGH"},
+            {"id": "GCP-5", "check": "Cloud Storage buckets not public", "status": "CHECK", "severity": "CRITICAL"},
+            {"id": "GCP-6", "check": "Cloud Monitoring alerts configured", "status": "CHECK", "severity": "MEDIUM"}
         ]
     }
 
@@ -228,7 +229,7 @@ TOOLS = {
     "defense_anomaly": {"description": "A score from 0 to 100 for a list of events", "parameters": {"events": {"type": "array"}}},
     "defense_containment": {"description": "The containment steps for exposed_bucket, compromised_credentials or ssrf_metadata", "parameters": {"threat_type": {"type": "string"}, "target_resource": {"type": "string"}}},
     "defense_deception": {"description": "Five decoys and the alert each one raises", "parameters": {"cloud_provider": {"type": "string"}}},
-    "defense_cis_cloud": {"description": "A short list of CIS checks for AWS, Azure or GCP", "parameters": {"cloud_provider": {"type": "string"}}}
+    "defense_cis_cloud": {"description": "A short list of checks after the CIS benchmark of AWS, Azure or GCP", "parameters": {"cloud_provider": {"type": "string"}}}
 }
 
 class DefenseHandler(BaseHTTPRequestHandler):

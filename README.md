@@ -9,7 +9,7 @@
 
 # CloudMCP Arsenal
 
-Two small Python servers with twelve cloud security tools. One shows what an outsider sees of a cloud account, and the other answers with the steps to close it. Both use the standard library only.
+Two small Python servers with twelve cloud security tools. One shows what an outsider sees of a cloud account, and the other answers with the steps to close what was left open. Both use the standard library only.
 
 [![The project page: a finding of the recon server on one side and the answer of the defence server on the other](docs/about/shot-en.webp)](https://siteq8.github.io/CloudMCP-Arsenal/)
 
@@ -17,7 +17,7 @@ The recon tools contact real addresses. Use them only on accounts and domains yo
 
 ## Run it
 
-Python 3.9 or later is enough. `cloud_dns_provider` also needs the `dig` command.
+Python 3.9 or later is enough. `cloud_dns_provider` also needs the `dig` command. A server keeps its window, so start the second one in another.
 
 ```bash
 git clone https://github.com/SiteQ8/CloudMCP-Arsenal.git
@@ -51,7 +51,7 @@ curl http://localhost:9091 -d '{
 | `cloud_waf_detect` | Reads the headers of a page for signs of seven firewalls and content networks | T1590.006 |
 | `cloud_dns_provider` | Reads the A, NS, CNAME and MX records of a domain and names the provider behind them | T1590.002 |
 | `cloud_iam_misconfig` | Returns a checklist of 12 identity settings, each with its severity | T1078 |
-| `cloud_attack_playbook` | Returns the six phases of a cloud attack with their ATT&CK numbers, and a risk level taken from the findings you pass to it | |
+| `cloud_attack_playbook` | Returns the six phases of a cloud attack with their ATT&CK numbers, and a risk level taken from the findings you pass to it, or `MEDIUM` when you pass none | |
 
 ## The defence server
 
@@ -61,23 +61,24 @@ curl http://localhost:9091 -d '{
 | `defense_anomaly` | Scores a list of events from 0 to 100 on their volume, their spread, their order and their regions |
 | `defense_rate_limit` | Names the traffic behind a number of requests per minute, from a person to a flood, and suggests a limit |
 | `defense_deception` | Describes five decoys, such as a false key and a bucket with a tempting name, and the alert each one raises |
-| `defense_cis_cloud` | Returns a short list of CIS checks for a provider: eight for AWS, six for Azure and six for Google Cloud |
+| `defense_cis_cloud` | Returns a short list of checks after the CIS benchmark of a provider: eight for `AWS`, six for `Azure` and six for Google Cloud, which it calls `GCP` |
 
-Nothing here changes an account. The steps come back as text, for a person to carry out.
+Nothing here changes an account. The steps come back as text, for a person to carry out, and a step marked `auto` is one that a script could do.
 
 ## Limits
 
 - Each server listens on this machine only, and refuses requests that come from another website. It asks for no password, so open it to other machines with `--host` only where nobody else can reach the port.
-- The servers answer two methods of MCP, `tools/list` and `tools/call`, as plain JSON over HTTP. A client that expects the full handshake needs a small bridge.
+- MCP is the Model Context Protocol, by which a language model calls tools. The servers answer two of its methods, `tools/list` and `tools/call`, as plain JSON over HTTP. A client that expects the full handshake needs a small bridge.
 - `cloud_metadata` looks at the machine it runs on. It does not test another application.
 - The commands are for the AWS command line. What the tool cannot know, such as your account number or the bucket that receives the logs, stays in capitals and is listed beside the command under `fill_in`.
 - The usual session that `defense_anomaly` compares with, 50 requests an hour across five addresses, is a starting value in the code. Change it to match your own traffic.
+- The CIS checks are numbered by the tool, because the numbers of the benchmark change from one edition to the next. Take the official number from the edition you follow.
 
 Prepared for the SANS Cloud Exchange Summit 2026.
 
 ## Work on it
 
-`python3 -m unittest discover tests` reads the commands of the defence server and runs none of them.
+`python3 -m unittest discover tests` reads the commands of the defence server and runs none of them. It also compares the answer printed on the page with the one the server gives.
 
 <!-- about -->
 ## The author and the book
