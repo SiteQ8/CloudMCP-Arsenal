@@ -14,10 +14,11 @@ Author: Ali AlEnezi (@SiteQ8)
 """
 
 import json
+import re
+import shlex
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse
-from datetime import datetime
-import random
+from datetime import datetime, timezone
 
 VERSION = "1.0"
 
@@ -96,42 +97,67 @@ def defense_anomaly(events):
         "timestamp": datetime.now().isoformat()
     }
 
+# What only the reader knows stays in a command under one of these names, and is listed beside it
+BLANKS = r"\b(?:BUCKET|LOG_BUCKET|ACCOUNT_ID|TOPIC_ARN|KEY_ID|USER_NAME|ROLE_NAME|INSTANCE_ID)\b"
+
+def step(number, action, auto, *command):
+    """One step of a playbook. The command is quoted, so that a name passed to the tool stays one word in a shell"""
+    entry = {"step": number, "action": action, "auto": auto}
+    if command:
+        entry["command"] = shlex.join(command)
+        blanks = list(dict.fromkeys(re.findall(BLANKS, entry["command"])))
+        if blanks: entry["fill_in"] = blanks
+    return entry
+
+def compact(value):
+    return json.dumps(value, separators=(",", ":"))
+
 def defense_containment(threat_type, target_resource):
-    """Automated containment playbook"""
+    """The steps for one kind of threat, with the AWS command beside each one that has a command"""
+    bucket, key, instance = (str(target_resource) or blank for blank in ("BUCKET", "KEY_ID", "INSTANCE_ID"))
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     playbooks = {
         "exposed_bucket": {
             "actions": [
-                {"step": 1, "action": "Block public access via bucket policy", "command": "aws s3api put-public-access-block --bucket {resource} --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true", "auto": True},
-                {"step": 2, "action": "Enable access logging", "command": "aws s3api put-bucket-logging --bucket {resource} --bucket-logging-status ...", "auto": True},
-                {"step": 3, "action": "Scan for data exposure", "command": "aws macie2 create-classification-job --bucket {resource}", "auto": True},
-                {"step": 4, "action": "Notify security team", "command": "aws sns publish --topic-arn arn:aws:sns:...:security-alerts", "auto": True},
-                {"step": 5, "action": "Review bucket contents for sensitive data", "auto": False}
+                step(1, "Block public access to the bucket", True, "aws", "s3api", "put-public-access-block", "--bucket", bucket,
+                     "--public-access-block-configuration", "BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true"),
+                step(2, "Enable access logging", True, "aws", "s3api", "put-bucket-logging", "--bucket", bucket,
+                     "--bucket-logging-status", compact({"LoggingEnabled": {"TargetBucket": "LOG_BUCKET", "TargetPrefix": f"{bucket}/"}})),
+                step(3, "Scan for data exposure", True, "aws", "macie2", "create-classification-job", "--job-type", "ONE_TIME", "--name", f"exposed-{bucket}",
+                     "--s3-job-definition", compact({"bucketDefinitions": [{"accountId": "ACCOUNT_ID", "buckets": [bucket]}]})),
+                step(4, "Notify security team", True, "aws", "sns", "publish", "--topic-arn", "TOPIC_ARN",
+                     "--message", f"The bucket {bucket} was public and is now blocked"),
+                step(5, "Review bucket contents for sensitive data", False)
             ],
             "sla": "15 minutes"
         },
         "compromised_credentials": {
             "actions": [
-                {"step": 1, "action": "Disable access key immediately", "command": "aws iam update-access-key --access-key-id {resource} --status Inactive", "auto": True},
-                {"step": 2, "action": "Revoke all active sessions", "command": "aws iam put-role-policy --policy-name RevokeOlderSessions ...", "auto": True},
-                {"step": 3, "action": "Analyze CloudTrail for unauthorized activity", "auto": True},
-                {"step": 4, "action": "Rotate all credentials for affected account", "auto": False},
-                {"step": 5, "action": "Forensic analysis of affected resources", "auto": False}
+                step(1, "Disable access key immediately", True, "aws", "iam", "update-access-key", "--user-name", "USER_NAME", "--access-key-id", key, "--status", "Inactive"),
+                # the policy refuses every session that began before now
+                step(2, "Revoke the sessions of each role the key could use", True, "aws", "iam", "put-role-policy", "--role-name", "ROLE_NAME",
+                     "--policy-name", "AWSRevokeOlderSessions", "--policy-document",
+                     compact({"Version": "2012-10-17", "Statement": [{"Effect": "Deny", "Action": ["*"], "Resource": ["*"],
+                                                                      "Condition": {"DateLessThan": {"aws:TokenIssueTime": now}}}]})),
+                step(3, "Analyze CloudTrail for unauthorized activity", True),
+                step(4, "Rotate all credentials for affected account", False),
+                step(5, "Forensic analysis of affected resources", False)
             ],
             "sla": "5 minutes"
         },
         "ssrf_metadata": {
             "actions": [
-                {"step": 1, "action": "Enable IMDSv2 (require token)", "command": "aws ec2 modify-instance-metadata-options --instance-id {resource} --http-tokens required", "auto": True},
-                {"step": 2, "action": "Update security group to restrict outbound", "auto": True},
-                {"step": 3, "action": "Patch application SSRF vulnerability", "auto": False},
-                {"step": 4, "action": "Rotate instance role credentials", "auto": True},
-                {"step": 5, "action": "Review all instances for IMDSv1 usage", "auto": True}
+                step(1, "Enable IMDSv2 (require token)", True, "aws", "ec2", "modify-instance-metadata-options", "--instance-id", instance, "--http-tokens", "required"),
+                step(2, "Update security group to restrict outbound", True),
+                step(3, "Patch application SSRF vulnerability", False),
+                step(4, "Rotate instance role credentials", True),
+                step(5, "Review all instances for IMDSv1 usage", True)
             ],
             "sla": "10 minutes"
         }
     }
 
-    pb = playbooks.get(threat_type, {"actions": [{"step": 1, "action": "Escalate to security team", "auto": False}], "sla": "30 minutes"})
+    pb = playbooks.get(threat_type, {"actions": [step(1, "Escalate to security team", False)], "sla": "30 minutes"})
 
     return {
         "threat_type": threat_type,

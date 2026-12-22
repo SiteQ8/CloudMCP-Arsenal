@@ -70,10 +70,14 @@ Nothing here changes an account. The steps come back as text, for a person to ca
 - Each server listens on this machine only, and refuses requests that come from another website. It asks for no password, so open it to other machines with `--host` only where nobody else can reach the port.
 - The servers answer two methods of MCP, `tools/list` and `tools/call`, as plain JSON over HTTP. A client that expects the full handshake needs a small bridge.
 - `cloud_metadata` looks at the machine it runs on. It does not test another application.
-- The commands are outlines: the name of the bucket or key is left as `{resource}`, and some options are left out. Complete them from your provider’s documentation.
+- The commands are for the AWS command line. What the tool cannot know, such as your account number or the bucket that receives the logs, stays in capitals and is listed beside the command under `fill_in`.
 - The usual session that `defense_anomaly` compares with, 50 requests an hour across five addresses, is a starting value in the code. Change it to match your own traffic.
 
 Prepared for the SANS Cloud Exchange Summit 2026.
+
+## Work on it
+
+`python3 -m unittest discover tests` reads the commands of the defence server and runs none of them.
 
 <!-- about -->
 ## The author and the book
