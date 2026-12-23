@@ -1,4 +1,6 @@
-Alexandria: Copyright 2022 The Alexandria Project Authors (https://github.com/Gue3bara/Alexandria)
+Albert Sans: Copyright 2021 The Albert Sans Project Authors (https://github.com/usted/Albert-Sans)
+Inconsolata: Copyright 2006 The Inconsolata Project Authors (https://github.com/cyrealtype/Inconsolata)
+Mada: Copyright 2015-2022 The Mada Project Authors (https://github.com/aliftype/mada), with Reserved Font Name "Source".
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

@@ -1,17 +1,14 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/about/logo-dark.svg">
-    <img src="docs/about/logo.svg" height="84" alt="CloudMCP Arsenal">
-  </picture>
-</p>
-<!-- /logo -->
+# <img src="docs/about/mark.svg" width="36" height="36" alt="" align="center"> CloudMCP Arsenal
 
-# CloudMCP Arsenal
+<!-- film -->
+![Ten seconds of CloudMCP Arsenal: the first server finds an open bucket with a readable .env and backup.sql, the second answers with five steps to close it and their commands, and then the same question gets 403](docs/flow.gif)
 
-Two small Python servers with twelve cloud security tools. One shows what an outsider sees of a cloud account, and the other answers with the steps to close what was left open. Both use the standard library only.
+What a stranger sees of your cloud, and the steps to close it.
 
-[![The project page: a finding of the recon server on one side and the answer of the defence server on the other](docs/about/shot-en.webp)](https://siteq8.github.io/CloudMCP-Arsenal/)
+**[How it works](https://siteq8.github.io/CloudMCP-Arsenal/)** | [بالعربية](#بالعربية)
+<!-- /film -->
+
+Two small Python servers with twelve tools between them, written with the standard library only. One looks at a cloud account from outside, and the other answers with the steps to close what was left open. The bucket in the film is a stand-in that runs on the same machine.
 
 The recon tools contact real addresses. Use them only on accounts and domains you own or have written permission to test.
 
@@ -78,46 +75,36 @@ Prepared for the SANS Cloud Exchange Summit 2026.
 
 ## Work on it
 
-`python3 -m unittest discover tests` reads the commands of the defence server and runs none of them. It also compares the answer printed on the page with the one the server gives.
+`python3 -m unittest discover tests` reads the commands of the defence server and runs none of them. It also compares the steps printed on the page with those the server gives, and asks the recon server about made-up answers.
 
 <!-- about -->
-## The author and the book
+## In my textbook
 
-<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-CloudMCP Arsenal is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+Chapter 8 of my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), explains how a cloud drifts open and how posture management finds the storage that was left so. The steps here, with their minutes, are a small example of the playbooks that chapter 19 asks you to prepare.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). Cloud providers change their commands and default settings often, so the steps are corrected in the defence server before the book carries them into the cloud chapter. It adds:
-
-- Twelve checks of identity and access in the cloud (chapter 6, Identity, Access and National Digital Identity)
-- A public bucket, from the moment it is found to the commands that close it (chapter 8, Network and Cloud Security, Residency and Sovereignty)
-- The phases of a cloud attack by their ATT&CK numbers, to ask which of them monitoring would see (chapter 19, Security Operations, Threat Intelligence and Incident Response)
-- A plain example of how a language model calls a tool on a server (chapter 22, Emerging Technologies)
-
-The [About page](https://siteq8.github.io/CloudMCP-Arsenal/about/) shows where each of these lands in the book.
+CloudMCP Arsenal is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <br clear="both">
 
 <div dir="rtl">
 
-## عن الأداة والكتاب
+## بالعربية
 
-<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+<!-- film-ar -->
+![عشر ثوان من CloudMCP Arsenal، يجد الخادم الأول مخزنا مكشوفا وفيه ملف .env وملف backup.sql، فيجيب الثاني بخمس خطوات لإغلاقه وأوامرها، ثم يعود السؤال نفسه بالرد 403](docs/flow-ar.gif)
 
-&rlm;CloudMCP Arsenal خادمان صغيران فيهما 12 أداة، يبين الأول ما يراه الغريب من حسابك السحابي، ويجيب الثاني بخطوات إغلاق ما انكشف منه.
+ما يراه الغريب من سحابتك، وخطوات إغلاقه.
 
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+**[شرحها](https://siteq8.github.io/CloudMCP-Arsenal/ar/)**
+<!-- /film-ar -->
 
-تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-يبدل مزودو السحابة أوامرهم وإعداداتهم الافتراضية كثيرا، فتصحح الخطوات في خادم الدفاع قبل أن ينقلها الكتاب إلى فصل السحابة.
+في الفصل 10 من كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/) أن ضغطة واحدة خاطئة تفتح المخزن للعالم كله وأن هذا الخطأ أول أسباب الحوادث في السحابة، وهنا تراه مفتوحا ومعه خطوات إغلاقه، أما الخطوات ومهلها فمثال صغير على دليل الإجراءات الذي يشرحه الفصل 14.
 
-- 12 بندا لمراجعة الهوية والصلاحيات في السحابة (الفصل 6، الهوية والمصادقة وإدارة الصلاحيات)
-- مخزن سحابي مكشوف، من اكتشافه إلى أوامر إغلاقه (الفصل 10، أمن الحوسبة السحابية)
-- مراحل الهجوم على السحابة بأرقامها في MITRE ATT&CK، ليعرف القارئ أيها تراه المراقبة (الفصل 14، مراقبة الأمن والعمليات الأمنية)
-- مثال بسيط يبين كيف يستدعي نموذج لغوي أداة على خادم (الفصل 18، الذكاء الاصطناعي وأمن المعلومات)
-
-في [صفحة عن الأداة](https://siteq8.github.io/CloudMCP-Arsenal/about/ar/) موضع كل إضافة من فصول الكتاب.
+&rlm;CloudMCP Arsenal من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 <br clear="both">
 

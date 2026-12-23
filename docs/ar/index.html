@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<!-- head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>CloudMCP Arsenal | ما يراه الغريب من سحابتك وكيف تغلقه</title>
+<meta name="description" content="ما يراه الغريب من سحابتك، وخطوات إغلاقه.">
+<meta name="author" content="علي العنزي">
+<link rel="canonical" href="https://siteq8.github.io/CloudMCP-Arsenal/ar/">
+<link rel="alternate" hreflang="ar" href="https://siteq8.github.io/CloudMCP-Arsenal/ar/">
+<link rel="alternate" hreflang="en" href="https://siteq8.github.io/CloudMCP-Arsenal/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CloudMCP Arsenal | ما يراه الغريب من سحابتك وكيف تغلقه">
+<meta property="og:description" content="ما يراه الغريب من سحابتك، وخطوات إغلاقه.">
+<meta property="og:url" content="https://siteq8.github.io/CloudMCP-Arsenal/ar/">
+<meta property="og:image" content="https://siteq8.github.io/CloudMCP-Arsenal/share-ar.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#13294b">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a1830">
+<link rel="icon" type="image/svg+xml" href="../about/mark.svg">
+<link rel="stylesheet" href="../page.css">
+<script src="../film.js" defer></script>
+<script src="../copy.js" defer></script>
+<!-- /head -->
+</head>
+<body class="f-exchange">
+<a class="skip" href="#r1">انتقل إلى المواضع الثلاثة</a>
+<header class="bar"><div class="wrap"><a class="who" href="https://github.3li.info/ar/"><span class="by">أدوات&nbsp;</span>علي العنزي</a><nav><a class="code" href="https://github.com/SiteQ8/CloudMCP-Arsenal">الشيفرة</a><a href="../" lang="en" hreflang="en">English</a></nav></div></header>
+<main>
+  <div class="split"><div class="wrap">
+  <div class="hero"><div class="row"><h1 class="out" dir="ltr">CloudMCP Arsenal</h1><p class="in ask">خادمان صغيران لمن يدير حسابا في السحابة، يريك الأول ما يحصل عليه الغريب منه، ويجيبك الثاني بخطوات الإغلاق وأوامرها.</p></div>
+    <figure class="film"><video src="../flow-ar.mp4" poster="../flow-ar.jpg" data-phone="../flow-ar-phone" width="1888" height="848" loop muted playsinline preload="metadata" aria-label="عشر ثوان من CloudMCP Arsenal، يجد الخادم الأول مخزنا مكشوفا وفيه ملف .env وملف backup.sql، فيجيب الثاني بخمس خطوات لإغلاقه وأوامرها، ثم يعود السؤال نفسه بالرد 403"></video><button type="button" hidden></button><figcaption>يجد الخادم الأول مخزنا مكشوفا، فيجيب الثاني بخمس خطوات، وبعد أن تنفذ الأولى منها يعود السؤال نفسه بالرد 403، والمخزن هنا بديل يعمل على هذا الجهاز وحده.</figcaption></figure></div>
+  <div class="row heads"><div class="out"><h2>ما يحصل عليه الغريب</h2><p>أسئلة الخادم الأول وردوده كما كتبها، وقد سألها لبديل على هذا الجهاز وأسماؤه مخترعة.</p></div><div class="in"><h2>ما تفعله أنت في الداخل</h2><p>خطوات <kbd>defense_containment</kbd> من الخادم الثاني، ومهلة كل موضع مكتوبة في الأداة وليست وقتا قسناه.</p></div></div>
+  <section class="round" id="r1">
+    <div class="row"><div class="out"><h3>المخزن يعرض ملفاته</h3></div><p class="in due">المهلة 15 دقيقة</p></div>
+    <div class="row open"><div class="out"><p class="l q" dir="ltr"><code>GET /</code><i></i></p><p class="l a bad" dir="ltr"><code><b>200</b> Anyone can list the files of the bucket example-shop-files</code><i></i></p><p class="l q" dir="ltr"><code>HEAD /backup.sql</code><i></i></p><p class="l a bad" dir="ltr"><code><b>200</b> Anyone can read the file backup.sql</code><i></i></p></div><div class="gap" aria-hidden="true"><u></u><s><i></i><i></i></s><u></u></div><div class="in"><dl class="here"><dt class="of">example-shop-files</dt><dt>.env</dt><dd>214 B</dd><dt>backup.sql</dt><dd>48.2 MB</dd><dt>customers.csv</dt><dd>1.9 MB</dd><dt>logo.png</dt><dd>18 KB</dd></dl></div></div>
+    <div class="row"><div class="out"><p>الخطوة الأولى هي التي تغلق المخزن، أما الأربع بعدها فلمعرفة ما كان فيه ومن يجب أن يعلم به.</p><p class="due2">المهلة 15 دقيقة</p></div><div class="in"><ol class="steps" start="1"><li><b>1</b><span>امنع الوصول العام إلى المخزن</span><code dir="ltr">aws s3api put-public-access-block --bucket example-shop-files --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true</code></li></ol></div></div>
+    <div class="row shut"><div class="out"><p class="l q" dir="ltr"><code>GET /</code><i></i></p><p class="l a ok" dir="ltr"><code><b>403</b> The bucket exists and refuses strangers (403)</code><i></i></p></div><div class="in"><ol class="steps" start="2"><li><b>2</b><span>شغل سجل الوصول</span><code dir="ltr">aws s3api put-bucket-logging --bucket example-shop-files --bucket-logging-status '{"LoggingEnabled":{"TargetBucket":"LOG_BUCKET","TargetPrefix":"example-shop-files/"}}'</code></li><li><b>3</b><span>افحص ما فيه بحثا عن بيانات حساسة</span><code dir="ltr">aws macie2 create-classification-job --job-type ONE_TIME --name exposed-example-shop-files --s3-job-definition '{"bucketDefinitions":[{"accountId":"ACCOUNT_ID","buckets":["example-shop-files"]}]}'</code></li><li><b>4</b><span>أبلغ فريق الأمن</span><code dir="ltr">aws sns publish --topic-arn TOPIC_ARN --message 'The bucket example-shop-files was public and is now blocked'</code></li><li><b>5</b><span>راجع الملفات بنفسك</span></li></ol></div></div></section>
+<section class="round" id="r2">
+    <div class="row"><div class="out"><h3>وفي أحد الملفات مفتاح</h3></div><p class="in due">المهلة 5 دقائق</p></div>
+    <div class="row open"><div class="out"><p class="l q" dir="ltr"><code>HEAD /.env</code><i></i></p><p class="l a bad" dir="ltr"><code><b>200</b> Anyone can read the file .env</code><i></i></p></div><div class="gap" aria-hidden="true"><u></u><s><i></i><i></i></s><u></u></div><div class="in"><dl class="here"><dt class="of">.env</dt><dd class="of"><pre>APP_ENV=production
+AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE</pre></dd></dl></div></div>
+    <div class="row"><div class="out"><p>تجرب الأداة <kbd>cloud_s3_enum</kbd> ستة أسماء ينساها الناس، ومنها <kbd dir="ltr">.env</kbd> وهو هنا ملف فيه مفتاح، وإغلاق المخزن لا يعيد المفتاح لأن من قرأ الملف ما زال يحمله، فمهلته أقصر المهل.</p><p class="due2">المهلة 5 دقائق</p></div><div class="in"><ol class="steps" start="1"><li><b>1</b><span>عطل المفتاح</span><code dir="ltr">aws iam update-access-key --user-name USER_NAME --access-key-id AKIAIOSFODNN7EXAMPLE --status Inactive</code></li></ol></div></div>
+    <div class="row shut"><div class="out"><p>لا تجرب أداة هنا المفتاح بعد تعطيله، والخطوة الثالثة هي التي تبين هل استعمله أحد.</p></div><div class="in"><ol class="steps" start="2"><li><b>2</b><span>ألغ جلسات كل دور كان المفتاح يصل إليه</span><code dir="ltr">aws iam put-role-policy --role-name ROLE_NAME --policy-name AWSRevokeOlderSessions --policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Deny","Action":["*"],"Resource":["*"],"Condition":{"DateLessThan":{"aws:TokenIssueTime":"2026-12-22T09:00:00Z"}}}]}'</code></li><li><b>3</b><span>اقرأ في CloudTrail ما استعمل فيه المفتاح</span></li><li><b>4</b><span>بدل بقية مفاتيح الحساب</span></li><li><b>5</b><span>افحص كل ما وصل إليه</span></li></ol></div></div></section>
+<section class="round" id="r3">
+    <div class="row"><div class="out"><h3>والخادم يعطي اسم دوره</h3></div><p class="in due">المهلة 10 دقائق</p></div>
+    <div class="row open"><div class="out"><p class="l q" dir="ltr"><code>GET /latest/meta-data/iam/security-credentials/</code><i></i></p><p class="l a bad" dir="ltr"><code><b>200</b> The metadata service of AWS answers</code><i></i></p></div><div class="gap" aria-hidden="true"><u></u><s><i></i><i></i></s><u></u></div><div class="in"><dl class="here"><dt class="of">i-0123456789abcdef0</dt><dt>http-tokens</dt><dd>optional</dd><dt>role</dt><dd>shop-web-role</dd></dl></div></div>
+    <div class="row"><div class="out"><p>تعمل الأداة <kbd>cloud_metadata</kbd> على خادمك أنت في السحابة، وتسأل ما يسأله المتسلل من ثغرة في تطبيقك، ومن عرف اسم الدور طلب بعده مفاتيحه المؤقتة.</p><p class="due2">المهلة 10 دقائق</p></div><div class="in"><ol class="steps" start="1"><li><b>1</b><span>اشترط IMDSv2 فهو يطلب رمزا قبل أن يجيب</span><code dir="ltr">aws ec2 modify-instance-metadata-options --instance-id i-0123456789abcdef0 --http-tokens required</code></li></ol></div></div>
+    <div class="row shut"><div class="out"><p class="l q" dir="ltr"><code>GET /latest/meta-data/iam/security-credentials/</code><i></i></p><p class="l a ok" dir="ltr"><code><b>401</b> No metadata service answered: this machine is not in a cloud, or the service is restricted</code><i></i></p></div><div class="in"><ol class="steps" start="2"><li><b>2</b><span>ضيق ما يخرج من الخادم في مجموعة الأمان</span></li><li><b>3</b><span>أصلح ثغرة SSRF في التطبيق</span></li><li><b>4</b><span>بدل مفاتيح دور الخادم</span></li><li><b>5</b><span>ابحث عن IMDSv1 في بقية الخوادم</span></li></ol></div></div></section>
+
+  <div class="row heads others"><div class="out"><h2>خمسة أسئلة أخرى من الخارج</h2><dl><div><dt>cloud_cert_transparency</dt><dd>أسماء نطاقك في سجلات الشهادات العامة، وما يشير منها إلى خدمة سحابية.</dd></div><div><dt>cloud_waf_detect</dt><dd>ما يقف أمام موقعك من جدار حماية أو شبكة توزيع.</dd></div><div><dt>cloud_dns_provider</dt><dd>المزود الذي وراء نطاقك من سجلات DNS، ويحتاج إلى الأمر <kbd>dig</kbd>.</dd></div><div><dt>cloud_iam_misconfig</dt><dd>12 بندا لمراجعة الهوية والصلاحيات.</dd></div><div><dt>cloud_attack_playbook</dt><dd>المراحل الست لهجوم على السحابة بأرقامها في ATT&amp;CK.</dd></div></dl></div><div class="in"><h2>وأربعة أجوبة أخرى من الداخل</h2><dl><div><dt>defense_anomaly</dt><dd>درجة من 0 إلى 100 لجلسة أسرع من المعتاد أو أوسع.</dd></div><div><dt>defense_rate_limit</dt><dd>من وراء هذا العدد من الطلبات في الدقيقة، إنسان أم برنامج، والحد المناسب له.</dd></div><div><dt>defense_deception</dt><dd>خمسة أفخاخ، منها مفتاح مزيف ينبهك إذا استعمل.</dd></div><div><dt>defense_cis_cloud</dt><dd>قائمة قصيرة على معيار CIS لكل من AWS وAzure وGoogle Cloud.</dd></div></dl></div></div>
+  <div class="row heads last"><div class="out"><h2>شغل الذي يسأل</h2><div class="cmd has" data-done="نسخ"><pre tabindex="0">git clone https://github.com/<wbr>SiteQ8/<wbr>CloudMCP-Arsenal
+cd CloudMCP-Arsenal
+python3 scripts/mcp-servers/cloud_recon_server.py</pre><button type="button" hidden>انسخ</button></div></div><div class="in"><h2>وشغل الذي يجيب</h2><div class="cmd has" data-done="نسخ"><pre tabindex="0">python3 scripts/defenses/cloud_defense_server.py</pre><button type="button" hidden>انسخ</button></div><div class="cmd has" data-done="نسخ"><pre tabindex="0">curl http://localhost:9091 -d '{"method":"tools/list"}'</pre><button type="button" hidden>انسخ</button></div><p>يكفيهما Python 3.9 أو أحدث، ولكل منهما نافذته، وهذا الأمر يسأل الخادم عن أدواته.</p></div></div>
+  </div></div>
+  <section class="s wrap two"><h2>ما لا يفعله</h2><ul class="limits"><li>لا يغير شيئا في حسابك، فالخطوات نص تنفذه أنت، وما كتب فيه بحروف كبيرة مثل <kbd>LOG_BUCKET</kbd> تكتب مكانه اسمه عندك.</li><li>لا يعطي أوامر إلا لخدمة AWS، أما Azure وGoogle Cloud فلهما القوائم وحدها.</li><li>لا يسأل المخزن عن غير ستة أسماء، فإذا لم يجد شيئا فقد يكون هناك اسم سابع.</li><li>لا يبقى داخل جهازك، فأسئلة الخادم الأول تصل إلى عناوين حقيقية، ولذلك لا توجهها إلا إلى ما تملكه أو معك إذن مكتوب بفحصه.</li><li>لا يطلب كلمة مرور، ولذلك لا يجيب إلا جهازك، ويفهم من بروتوكول MCP الطلبين <kbd>tools/list</kbd> و<kbd>tools/call</kbd> فقط.</li></ul></section>
+  <section class="s wrap two"><h2>في كتابي</h2><p>في الفصل 10 من كتابي <a href="https://gulfcyber.3li.info/">«المرجع الخليجي الشامل في الأمن السيبراني»</a> أن ضغطة واحدة خاطئة تفتح المخزن للعالم كله وأن هذا الخطأ أول أسباب الحوادث في السحابة، وهنا تراه مفتوحا ومعه خطوات إغلاقه، أما الخطوات ومهلها فمثال صغير على دليل الإجراءات الذي يشرحه الفصل 14.</p></section>
+</main>
+<footer class="foot"><div class="wrap"><div><p>CloudMCP Arsenal من عمل <a href="https://3li.info">علي العنزي</a>، وهو مهندس وقيادي في أمن المعلومات في الكويت، ولا يمثل أي مزود سحابي.</p></div><ul><li><a href="https://github.com/SiteQ8/CloudMCP-Arsenal">الشيفرة على GitHub</a></li><li><a href="https://github.3li.info/ar/">بقية أدواتي</a></li></ul></div></footer>
+<!-- notice -->
+<dialog class="note" id="note" aria-labelledby="note-h"><h2 id="note-h">تنويه</h2><p>CloudMCP Arsenal عمل مستقل لعلي العنزي ولا يمثل أي مزود سحابي، وأدوات الاستطلاع فيه تتصل بعناوين حقيقية، فلا تستخدمها إلا على حسابات ونطاقات تملكها أو لديك إذن خطي باختبارها.</p><button type="button" autofocus>ابدأ</button></dialog>
+<!-- /notice -->
+</body>
+</html>

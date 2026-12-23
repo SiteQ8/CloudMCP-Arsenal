@@ -1,348 +1,66 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
+<!-- head -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CloudMCP Arsenal, cloud recon and its answers</title>
-<meta name="description" content="Two small Python servers with twelve cloud security tools: one shows what an outsider sees of a cloud account, the other answers with containment steps, decoys and checklists.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>CloudMCP Arsenal | What a stranger sees of your cloud, and how to close it</title>
+<meta name="description" content="What a stranger sees of your cloud, and the steps to close it.">
 <meta name="author" content="Ali AlEnezi">
 <link rel="canonical" href="https://siteq8.github.io/CloudMCP-Arsenal/">
+<link rel="alternate" hreflang="ar" href="https://siteq8.github.io/CloudMCP-Arsenal/ar/">
+<link rel="alternate" hreflang="en" href="https://siteq8.github.io/CloudMCP-Arsenal/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="CloudMCP Arsenal">
-<meta property="og:description" content="Twelve cloud security tools on two small servers, one for recon and one for defence.">
+<meta property="og:title" content="CloudMCP Arsenal | What a stranger sees of your cloud, and how to close it">
+<meta property="og:description" content="What a stranger sees of your cloud, and the steps to close it.">
 <meta property="og:url" content="https://siteq8.github.io/CloudMCP-Arsenal/">
-<link rel="icon" type="image/svg+xml" href="about/mark.svg">
-<style>
-@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('about/fonts/alexandria-latin-400.woff2') format('woff2'); }
-@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('about/fonts/alexandria-latin-600.woff2') format('woff2'); }
-@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('about/fonts/alexandria-arabic-400.woff2') format('woff2'); unicode-range: U+0600-06FF; }
-:root {
-  color-scheme: dark;
-  --bg: #19143a; --deep: #120e2c; --panel: #231d4d; --line: #3b346b; --edge: #6d65a4;
-  --ink: #f0edfa; --soft: #c0bae0; --orange: #ff9d5c; --on: #1d1236;
-  --key: #ffc79e; --text: #cfe3b8; --num: #a9d0ff;
-  --face: 'Alexandria', system-ui, sans-serif;
-  --code: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
-  --margin: clamp(20px, 4vw, 40px); --gap: clamp(40px, 5vw, 72px);
-}
-* { box-sizing: border-box; }
-html { background: var(--bg); scroll-behavior: smooth; scroll-padding-top: 24px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-html, body { overflow-x: clip; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.65 var(--face); }
-h1, h2, h3, p, ul, ol, dl, dd, pre { margin: 0; }
-ul, ol { padding: 0; list-style: none; }
-img { display: block; max-width: 100%; height: auto; }
-a { color: var(--orange); text-decoration-thickness: 1px; text-underline-offset: .28em; }
-h1, h2, h3 { font-weight: 600; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
-h2 { font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem); line-height: 1.3; }
-h3 { font-size: 1.125rem; line-height: 1.5; }
-p { text-wrap: pretty; }
-code, pre { font-family: var(--code); }
-code { font-size: .9em; }
-:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
-.wrap { width: min(1160px, 100% - 2 * var(--margin)); margin-inline: auto; }
-.skip { position: absolute; inset-inline-start: 12px; top: -80px; z-index: 5; padding: 12px 16px; background: var(--orange); color: var(--on); }
-.skip:focus { top: 12px; }
-.intro { max-width: 62ch; margin-top: 12px; color: var(--soft); }
-
-.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; min-height: 84px; padding-block: 12px; }
-.brand { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); font-weight: 600; font-size: 1.0625rem; text-decoration: none; }
-.top nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
-.nav { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 400 .9375rem/1.3 var(--face); text-decoration: none; white-space: nowrap; cursor: pointer; }
-.nav:hover { color: var(--orange); text-decoration: underline; }
-.nav:active, .btn:active { opacity: .8; }
-
-.head { padding-block: clamp(32px, 4vw, 56px) clamp(48px, 6vw, 72px); }
-.head .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px var(--gap); align-items: end; }
-h1 { font-size: clamp(2.5rem, 1.3rem + 4.4vw, 5rem); line-height: 1.08; letter-spacing: -.025em; }
-.lead { max-width: 30em; font-size: clamp(1.0625rem, 1rem + .4vw, 1.25rem); line-height: 1.65; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 24px; }
-.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 24px; background: var(--orange); color: var(--on); font-weight: 600; text-decoration: none; }
-.text { display: inline-flex; align-items: center; min-height: 44px; }
-
-/* a finding of the first server, joined to the answer of the second */
-.pairs { padding-block: clamp(40px, 5vw, 64px); background: var(--deep); border-block: 1px solid var(--line); }
-.sides, .pair { display: grid; grid-template-columns: minmax(0, 1fr) clamp(56px, 10vw, 136px) minmax(0, 1fr); }
-.sides { margin-top: 32px; color: var(--soft); font-size: .9375rem; }
-.sides span:last-child { grid-column: 3; }
-.pair { margin-top: 16px; }
-.pair > div { padding: 20px 24px; background: var(--panel); border: 1px solid var(--line); }
-.pair > div:last-child { grid-column: 3; }
-.pair > div:first-child { position: relative; }
-.pair > div:first-child::after { content: ''; position: absolute; inset-inline-start: 100%; top: 36px; width: clamp(56px, 10vw, 136px); height: 2px; background: var(--orange); }
-.pair code { display: block; margin-top: 8px; color: var(--soft); font-size: .875rem; overflow-wrap: anywhere; }
-.pair p { margin-top: 4px; }
-.pair + .intro, .scroll + .intro { margin-top: 28px; }
-
-.part { padding-block: clamp(56px, 7vw, 88px); }
-.part + .part { border-top: 1px solid var(--line); }
-.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px var(--gap); margin-top: 32px; align-items: start; }
-.two > div > h3:has(+ .list) { padding-bottom: 16px; }
-.list > div { padding-block: 16px; border-top: 1px solid var(--line); }
-.list dt { font-family: var(--code); font-size: .9375rem; color: var(--key); overflow-wrap: anywhere; }
-.list dd { margin-top: 4px; }
-
-.answer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 32px var(--gap); align-items: start; }
-.answer p + p { margin-top: 16px; }
-pre { padding: 20px 24px; overflow-x: auto; background: var(--deep); border: 1px solid var(--line); color: var(--ink); font-size: .875rem; line-height: 1.75; tab-size: 2; }
-pre .k { color: var(--key); } pre .s { color: var(--text); } pre .n { color: var(--num); } pre .c { color: var(--soft); }
-
-.scroll { margin-top: 32px; overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; }
-th, td { padding: 16px 24px 16px 0; border-top: 1px solid var(--line); text-align: start; vertical-align: top; }
-thead th { padding-top: 0; border: 0; font-weight: 400; font-size: .9375rem; color: var(--soft); }
-tbody th { width: 24%; font-weight: 600; line-height: 1.5; }
-.phases td:nth-child(3) { width: 32%; }
-th:last-child, td:last-child { padding-inline-end: 0; }
-td code { display: inline-block; margin-inline-end: 8px; white-space: nowrap; color: var(--key); }
-.id { white-space: nowrap; font-variant-numeric: tabular-nums; }
-
-.steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px var(--gap); margin-top: 32px; }
-.steps p, .know p { margin-top: 4px; color: var(--soft); }
-.know { display: grid; gap: 24px; }
-.run pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-.run pre + h3 { margin-top: 28px; } .run h3 + pre { margin-top: 12px; }
-
-.foot { padding-block: 40px; background: var(--deep); border-top: 1px solid var(--line); font-size: .9375rem; }
-.foot .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px var(--gap); align-items: start; }
-.foot p { max-width: 68ch; color: var(--soft); }
-.foot ul { display: flex; flex-wrap: wrap; gap: 0 24px; }
-.foot li a { display: inline-flex; align-items: center; min-height: 44px; }
-
-@media (max-width: 940px) {
-  .head .wrap, .answer, .foot .wrap { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 720px) {
-  .two, .steps { grid-template-columns: minmax(0, 1fr); }
-  .nav.in { display: none; }
-  .sides { display: none; }
-  .pair { grid-template-columns: minmax(0, 1fr); row-gap: 28px; margin-top: 28px; }
-  .pair > div:last-child { grid-column: 1; }
-  .pair > div:first-child::after { inset-inline-start: 40px; top: 100%; width: 2px; height: 28px; }
-  pre { padding: 16px; font-size: .8125rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .phases thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .phases, .phases tbody, .phases tr, .phases th, .phases td { display: block; width: auto; }
-  .phases tbody th { padding: 20px 0 0; }
-  .phases td { padding: 4px 0 0; border: 0; }
-  .phases td:last-child { padding-bottom: 20px; }
-  .phases [data-l]::before { content: attr(data-l) ': '; color: var(--soft); }
-}
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-</style>
-<meta property="og:image" content="https://siteq8.github.io/CloudMCP-Arsenal/about/share.jpg">
+<meta property="og:image" content="https://siteq8.github.io/CloudMCP-Arsenal/share-en.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="about/guide.css">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#13294b">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a1830">
+<link rel="icon" type="image/svg+xml" href="about/mark.svg">
+<link rel="stylesheet" href="page.css">
+<script src="film.js" defer></script>
+<script src="copy.js" defer></script>
+<!-- /head -->
 </head>
-<body>
-<a class="skip" href="#main">Skip to the content</a>
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="./"><img src="about/mark.svg" width="44" height="44" alt=""><span>CloudMCP Arsenal</span></a>
-    <nav aria-label="Main">
-      <a class="nav in" href="#tools">The twelve tools</a>
-      <a class="nav in" href="#run">Run it</a>
-      <a class="nav sq-l" href="about/"><span data-l="ar" lang="ar">عن الأداة</span><span data-l="en" lang="en">About</span></a>
-      <a class="nav" href="https://github.com/SiteQ8/CloudMCP-Arsenal">GitHub</a>
-      <button type="button" class="nav sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button>
-    </nav>
-  </div>
-</header>
-<main id="main">
-  <section class="head">
-    <div class="wrap">
-      <h1>CloudMCP Arsenal</h1>
-      <div>
-        <p class="lead">Two small Python servers with twelve tools. One shows what an outsider sees of a cloud account, and the other answers with the steps to close what was left open.</p>
-        <p class="actions"><a class="btn" href="#run">How to run them</a> <a class="text" href="#tools">See the tools</a></p>
-      </div>
-    </div>
-  </section>
+<body class="f-exchange">
+<a class="skip" href="#r1">Skip to the three exposures</a>
+<header class="bar"><div class="wrap"><a class="who" href="https://github.3li.info/"><span class="by">Tools by&nbsp;</span>Ali AlEnezi</a><nav><a class="code" href="https://github.com/SiteQ8/CloudMCP-Arsenal">Code</a><a href="ar/" lang="ar" hreflang="ar">العربية</a></nav></div></header>
+<main>
+  <div class="split"><div class="wrap">
+  <div class="hero"><div class="row"><h1 class="out" dir="ltr">CloudMCP Arsenal</h1><p class="in ask">Two small servers for whoever looks after a cloud account. One shows what a stranger gets from it. The other answers with the steps that close it, and their commands.</p></div>
+    <figure class="film"><video src="flow.mp4" poster="flow.jpg" data-phone="flow-phone" width="1888" height="848" loop muted playsinline preload="metadata" aria-label="Ten seconds of CloudMCP Arsenal: the first server finds an open bucket with a readable .env and backup.sql, the second answers with five steps to close it and their commands, and then the same question gets 403"></video><button type="button" hidden></button><figcaption>The first server finds an open bucket. The second answers with five steps, and once the first of them is done the same question gets 403. The bucket is a stand-in that runs on this machine only.</figcaption></figure></div>
+  <div class="row heads"><div class="out"><h2>What a stranger gets</h2><p>The questions of the first server and its own words about the answers. It asked a stand-in on this machine, with invented names.</p></div><div class="in"><h2>What you do inside</h2><p>The steps of <kbd>defense_containment</kbd> in the second server. Each target is written in the tool and was not measured.</p></div></div>
+  <section class="round" id="r1">
+    <div class="row"><div class="out"><h3>The bucket lists its files</h3></div><p class="in due">Target: 15 minutes</p></div>
+    <div class="row open"><div class="out"><p class="l q" dir="ltr"><code>GET /</code><i></i></p><p class="l a bad" dir="ltr"><code><b>200</b> Anyone can list the files of the bucket example-shop-files</code><i></i></p><p class="l q" dir="ltr"><code>HEAD /backup.sql</code><i></i></p><p class="l a bad" dir="ltr"><code><b>200</b> Anyone can read the file backup.sql</code><i></i></p></div><div class="gap" aria-hidden="true"><u></u><s><i></i><i></i></s><u></u></div><div class="in"><dl class="here"><dt class="of">example-shop-files</dt><dt>.env</dt><dd>214 B</dd><dt>backup.sql</dt><dd>48.2 MB</dd><dt>customers.csv</dt><dd>1.9 MB</dd><dt>logo.png</dt><dd>18 KB</dd></dl></div></div>
+    <div class="row"><div class="out"><p>Step 1 is the one that closes the bucket. The four after it are for finding out what was in it and who has to know.</p><p class="due2">Target: 15 minutes</p></div><div class="in"><ol class="steps" start="1"><li><b>1</b><span>Block public access to the bucket</span><code dir="ltr">aws s3api put-public-access-block --bucket example-shop-files --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true</code></li></ol></div></div>
+    <div class="row shut"><div class="out"><p class="l q" dir="ltr"><code>GET /</code><i></i></p><p class="l a ok" dir="ltr"><code><b>403</b> The bucket exists and refuses strangers (403)</code><i></i></p></div><div class="in"><ol class="steps" start="2"><li><b>2</b><span>Turn on access logging</span><code dir="ltr">aws s3api put-bucket-logging --bucket example-shop-files --bucket-logging-status '{"LoggingEnabled":{"TargetBucket":"LOG_BUCKET","TargetPrefix":"example-shop-files/"}}'</code></li><li><b>3</b><span>Scan the contents for sensitive data</span><code dir="ltr">aws macie2 create-classification-job --job-type ONE_TIME --name exposed-example-shop-files --s3-job-definition '{"bucketDefinitions":[{"accountId":"ACCOUNT_ID","buckets":["example-shop-files"]}]}'</code></li><li><b>4</b><span>Tell the security team</span><code dir="ltr">aws sns publish --topic-arn TOPIC_ARN --message 'The bucket example-shop-files was public and is now blocked'</code></li><li><b>5</b><span>Review the files by hand</span></li></ol></div></div></section>
+<section class="round" id="r2">
+    <div class="row"><div class="out"><h3>One of the files holds a key</h3></div><p class="in due">Target: 5 minutes</p></div>
+    <div class="row open"><div class="out"><p class="l q" dir="ltr"><code>HEAD /.env</code><i></i></p><p class="l a bad" dir="ltr"><code><b>200</b> Anyone can read the file .env</code><i></i></p></div><div class="gap" aria-hidden="true"><u></u><s><i></i><i></i></s><u></u></div><div class="in"><dl class="here"><dt class="of">.env</dt><dd class="of"><pre>APP_ENV=production
+AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE</pre></dd></dl></div></div>
+    <div class="row"><div class="out"><p><kbd>cloud_s3_enum</kbd> tries six names that people forget, and <kbd>.env</kbd> is one that opens. Closing the bucket does not bring the key back, because whoever read the file still has it. So this target is the shortest.</p><p class="due2">Target: 5 minutes</p></div><div class="in"><ol class="steps" start="1"><li><b>1</b><span>Disable the access key</span><code dir="ltr">aws iam update-access-key --user-name USER_NAME --access-key-id AKIAIOSFODNN7EXAMPLE --status Inactive</code></li></ol></div></div>
+    <div class="row shut"><div class="out"><p>No tool here tries the key again once it is disabled. Step 3 shows whether somebody has used it.</p></div><div class="in"><ol class="steps" start="2"><li><b>2</b><span>Revoke the sessions of each role the key could use</span><code dir="ltr">aws iam put-role-policy --role-name ROLE_NAME --policy-name AWSRevokeOlderSessions --policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Deny","Action":["*"],"Resource":["*"],"Condition":{"DateLessThan":{"aws:TokenIssueTime":"2026-12-22T09:00:00Z"}}}]}'</code></li><li><b>3</b><span>Read CloudTrail for what the key was used for</span></li><li><b>4</b><span>Rotate the other credentials of the account</span></li><li><b>5</b><span>Examine the resources that were touched</span></li></ol></div></div></section>
+<section class="round" id="r3">
+    <div class="row"><div class="out"><h3>The machine names its role</h3></div><p class="in due">Target: 10 minutes</p></div>
+    <div class="row open"><div class="out"><p class="l q" dir="ltr"><code>GET /latest/meta-data/iam/security-credentials/</code><i></i></p><p class="l a bad" dir="ltr"><code><b>200</b> The metadata service of AWS answers</code><i></i></p></div><div class="gap" aria-hidden="true"><u></u><s><i></i><i></i></s><u></u></div><div class="in"><dl class="here"><dt class="of">i-0123456789abcdef0</dt><dt>http-tokens</dt><dd>optional</dd><dt>role</dt><dd>shop-web-role</dd></dl></div></div>
+    <div class="row"><div class="out"><p><kbd>cloud_metadata</kbd> runs on your own machine in the cloud and asks what an intruder would ask through a hole in your application. Whoever knows the name of the role asks next for its temporary keys.</p><p class="due2">Target: 10 minutes</p></div><div class="in"><ol class="steps" start="1"><li><b>1</b><span>Require IMDSv2, which asks for a token first</span><code dir="ltr">aws ec2 modify-instance-metadata-options --instance-id i-0123456789abcdef0 --http-tokens required</code></li></ol></div></div>
+    <div class="row shut"><div class="out"><p class="l q" dir="ltr"><code>GET /latest/meta-data/iam/security-credentials/</code><i></i></p><p class="l a ok" dir="ltr"><code><b>401</b> No metadata service answered: this machine is not in a cloud, or the service is restricted</code><i></i></p></div><div class="in"><ol class="steps" start="2"><li><b>2</b><span>Restrict outbound traffic in the security group</span></li><li><b>3</b><span>Fix the SSRF fault in the application</span></li><li><b>4</b><span>Rotate the credentials of the instance role</span></li><li><b>5</b><span>Check every other instance for IMDSv1</span></li></ol></div></div></section>
 
-  <section class="pairs" id="pairs" aria-labelledby="pairs-h">
-    <div class="wrap">
-      <h2 id="pairs-h">A finding, and what to do about it</h2>
-      <p class="sides"><span>The recon server finds</span> <span>The defence server answers</span></p>
-      <div class="pair">
-        <div><h3>A bucket that lists its files to anyone</h3><code>cloud_s3_enum</code></div>
-        <div><h3>Closed within 15 minutes</h3><p>Block public access, turn on logging, scan the contents, tell the team, then review the files by hand.</p><code>defense_containment, exposed_bucket</code></div>
-      </div>
-      <div class="pair">
-        <div><h3>A credentials or .env file inside that bucket</h3><code>cloud_s3_enum</code></div>
-        <div><h3>Contained within 5 minutes</h3><p>Disable the key, end its sessions, read the activity log, rotate the rest, then examine what was touched.</p><code>defense_containment, compromised_credentials</code></div>
-      </div>
-      <div class="pair">
-        <div><h3>A metadata service that hands out a role without a token</h3><code>cloud_metadata</code></div>
-        <div><h3>Shut within 10 minutes</h3><p>Require IMDSv2, restrict outbound traffic, fix the application, rotate the role, then check every other machine.</p><code>defense_containment, ssrf_metadata</code></div>
-      </div>
-      <p class="intro">The minutes are the targets written in the tool, not measurements. Neither server changes anything in your account: the steps come back as text, for a person to carry out.</p>
-    </div>
-  </section>
-
-  <section class="part" id="tools" aria-labelledby="tools-h">
-    <div class="wrap">
-      <h2 id="tools-h">The twelve tools</h2>
-      <div class="two">
-        <div>
-          <h3>Recon server, port 9090</h3>
-          <dl class="list">
-            <div><dt>cloud_s3_enum</dt><dd>Asks whether an S3 bucket exists, whether it lists its files, and whether six sensitive file names can be read.</dd></div>
-            <div><dt>cloud_metadata</dt><dd>Asks the metadata addresses of AWS, Google Cloud, Azure and DigitalOcean from the machine the server runs on.</dd></div>
-            <div><dt>cloud_cert_transparency</dt><dd>Searches the public certificate logs for names under a domain, and marks those that point to a cloud service.</dd></div>
-            <div><dt>cloud_waf_detect</dt><dd>Reads the headers of a page for signs of seven firewalls and content networks.</dd></div>
-            <div><dt>cloud_dns_provider</dt><dd>Reads four kinds of DNS record and names the provider behind them.</dd></div>
-            <div><dt>cloud_iam_misconfig</dt><dd>Returns a checklist of 12 identity settings, each with its severity.</dd></div>
-            <div><dt>cloud_attack_playbook</dt><dd>Returns the six phases below for a target, with a risk level taken from the findings you pass to it.</dd></div>
-          </dl>
-        </div>
-        <div>
-          <h3>Defence server, port 9091</h3>
-          <dl class="list">
-            <div><dt>defense_containment</dt><dd>Returns the steps above, with the AWS command beside each one that has a command.</dd></div>
-            <div><dt>defense_anomaly</dt><dd>Scores a list of events from 0 to 100 on their volume, their spread, their order and their regions.</dd></div>
-            <div><dt>defense_rate_limit</dt><dd>Names the traffic behind a number of requests per minute, from a person to a flood, and suggests a limit.</dd></div>
-            <div><dt>defense_deception</dt><dd>Describes five decoys, such as a false key and a bucket with a tempting name, and the alert each one raises.</dd></div>
-            <div><dt>defense_cis_cloud</dt><dd>Returns a short list of checks after the CIS benchmark of a provider: eight for AWS, six for Azure and six for Google Cloud.</dd></div>
-          </dl>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="part" id="answer" aria-labelledby="answer-h">
-    <div class="wrap answer">
-      <div>
-        <h2 id="answer-h">An answer from the defence server</h2>
-        <p class="intro">This is what it returns for a session with 400 requests an hour across 64 addresses, tried one after the other. Its advice, the time and a note on each line are left out here.</p>
-        <p class="intro">The usual session it compares with is 50 requests an hour across five addresses. Change those numbers in the code to match your own traffic before you rely on the score.</p>
-      </div>
-      <pre tabindex="0" aria-label="A real answer from defense_anomaly, shortened"><code>{
-  <span class="k">"anomalies"</span>: [
-    { <span class="k">"type"</span>: <span class="s">"Volume Spike"</span>,
-      <span class="k">"severity"</span>: <span class="s">"HIGH"</span>,
-      <span class="k">"detail"</span>: <span class="s">"400 requests an hour, where 50 is usual"</span> },
-    { <span class="k">"type"</span>: <span class="s">"Endpoint Sweep"</span>,
-      <span class="k">"severity"</span>: <span class="s">"CRITICAL"</span>,
-      <span class="k">"detail"</span>: <span class="s">"64 addresses in one session, where 5 is usual"</span> },
-    { <span class="k">"type"</span>: <span class="s">"Sequential Scan"</span>,
-      <span class="k">"severity"</span>: <span class="s">"HIGH"</span>,
-      <span class="k">"detail"</span>: <span class="s">"The addresses were tried one after the other"</span> }
-  ],
-  <span class="k">"risk_score"</span>: <span class="n">95</span>,
-  <span class="k">"risk_level"</span>: <span class="s">"CRITICAL"</span>
-}</code></pre>
-    </div>
-  </section>
-
-  <section class="part" id="phases" aria-labelledby="phases-h">
-    <div class="wrap">
-      <h2 id="phases-h">Six phases of an attack on a cloud account</h2>
-      <p class="intro">Each phase carries its number in MITRE ATT&amp;CK, so you can check whether your monitoring would see it.</p>
-      <div class="scroll">
-        <table class="phases">
-          <thead><tr><th scope="col">Phase</th><th scope="col">What the attacker wants</th><th scope="col">Tools here that show it</th><th scope="col">ATT&amp;CK</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">1. Identify the provider</th><td>To know whose cloud it is</td><td data-l="Tools"><code>cloud_dns_provider</code> <code>cloud_waf_detect</code> <code>cloud_cert_transparency</code></td><td class="id" data-l="ATT&amp;CK">T1590</td></tr>
-            <tr><th scope="row">2. Map the surface</th><td>Buckets, functions and APIs that answer</td><td data-l="Tools"><code>cloud_s3_enum</code> <code>cloud_cert_transparency</code></td><td class="id" data-l="ATT&amp;CK">T1595</td></tr>
-            <tr><th scope="row">3. Collect credentials</th><td>Keys in files, and roles from the metadata service</td><td data-l="Tools"><code>cloud_metadata</code> <code>cloud_s3_enum</code></td><td class="id" data-l="ATT&amp;CK">T1552.005</td></tr>
-            <tr><th scope="row">4. Get in</th><td>A weak service, or a key that works</td><td data-l="Tools">None</td><td class="id" data-l="ATT&amp;CK">T1190</td></tr>
-            <tr><th scope="row">5. Move and rise</th><td>Other accounts, by way of roles and policies</td><td data-l="Tools">None</td><td class="id" data-l="ATT&amp;CK">T1078.004</td></tr>
-            <tr><th scope="row">6. Take the data</th><td>Copies of storage, snapshots and logs</td><td data-l="Tools">None</td><td class="id" data-l="ATT&amp;CK">T1537</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="intro">The last three phases are described only. No tool here breaks in, moves between accounts or copies data.</p>
-    </div>
-  </section>
-
-  <section class="part" id="measures" aria-labelledby="measures-h">
-    <div class="wrap">
-      <h2 id="measures-h">Six measures to start with</h2>
-      <div class="steps">
-        <div><h3>Look at yourself every month</h3><p>Run the recon tools on your own accounts and compare the answers with last month’s.</p></div>
-        <div><h3>Agree on the steps in advance</h3><p>Decide who does what for the three cases above, so nobody searches for a command on the day.</p></div>
-        <div><h3>Limit requests by behaviour</h3><p>The tool suggests 60 a minute for normal use, 10 for a suspicious source and none for a blocked one.</p></div>
-        <div><h3>Plant decoys</h3><p>A false key in a repository, or a bucket called backup-prod, tells you that someone is looking.</p></div>
-        <div><h3>Require IMDSv2</h3><p>A metadata service that asks for a token first stops most requests that reach it through a weak application.</p></div>
-        <div><h3>Check the CIS settings all year</h3><p>A setting can change the day after the audit, so repeat the checks and act on what drifts.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="part" id="run" aria-labelledby="run-h">
-    <div class="wrap">
-      <h2 id="run-h">Run them</h2>
-      <p class="intro">Python 3.9 or later is enough, with no library to install. The DNS tool also needs the <code>dig</code> command. A server keeps its window, so start the second one in another.</p>
-      <div class="two">
-        <div class="run">
-          <pre tabindex="0" aria-label="Commands to start the servers"><code>git clone https://github.com/SiteQ8/CloudMCP-Arsenal.git
+  <div class="row heads others"><div class="out"><h2>Five more questions from outside</h2><dl><div><dt>cloud_cert_transparency</dt><dd>Your names in the public certificate logs, and which of them point to a cloud service.</dd></div><div><dt>cloud_waf_detect</dt><dd>The firewall or content network in front of a page.</dd></div><div><dt>cloud_dns_provider</dt><dd>The provider behind your domain, from its DNS records. It needs the <kbd>dig</kbd> command.</dd></div><div><dt>cloud_iam_misconfig</dt><dd>12 checks of identity and access.</dd></div><div><dt>cloud_attack_playbook</dt><dd>The six phases of an attack on a cloud, with their ATT&amp;CK numbers.</dd></div></dl></div><div class="in"><h2>Four more answers from inside</h2><dl><div><dt>defense_anomaly</dt><dd>A score from 0 to 100 for a session that is faster or wider than usual.</dd></div><div><dt>defense_rate_limit</dt><dd>Who is behind so many requests a minute, a person or a program, and a limit for it.</dd></div><div><dt>defense_deception</dt><dd>Five decoys, such as a false key that warns you when it is used.</dd></div><div><dt>defense_cis_cloud</dt><dd>A short checklist after CIS for AWS, Azure or Google Cloud.</dd></div></dl></div></div>
+  <div class="row heads last"><div class="out"><h2>Start the one that asks</h2><div class="cmd has" data-done="Copied"><pre tabindex="0">git clone https://github.com/<wbr>SiteQ8/<wbr>CloudMCP-Arsenal
 cd CloudMCP-Arsenal
-python3 scripts/mcp-servers/cloud_recon_server.py
-python3 scripts/defenses/cloud_defense_server.py</code></pre>
-          <h3>List the tools of a server</h3>
-          <pre tabindex="0" aria-label="Command to list the tools"><code>curl http://localhost:9091 -d '{"method":"tools/list"}'</code></pre>
-          <h3>Call one</h3>
-          <pre tabindex="0" aria-label="Command to call a tool"><code>curl http://localhost:9091 -d '{
-  "method": "tools/call",
-  "params": {
-    "name": "defense_containment",
-    "arguments": {
-      "threat_type": "exposed_bucket",
-      "target_resource": "your-bucket"
-    }
-  }
-}'</code></pre>
-        </div>
-        <div class="know">
-          <div><h3>Keep the ports to yourself</h3><p>Each server listens on this machine only and refuses other websites. It asks for no password, so open it with <code>--host</code> only where nobody else can reach it.</p></div>
-          <div><h3>It speaks part of the protocol</h3><p>MCP is the Model Context Protocol, by which a language model calls tools. The servers answer two of its methods, <code>tools/list</code> and <code>tools/call</code>, as plain JSON over HTTP. A client that expects the full handshake needs a small bridge.</p></div>
-          <div><h3>Complete the commands</h3><p>The commands are for the AWS command line. What the tool cannot know, such as your account number, stays in capitals and is listed beside the command.</p></div>
-          <div><h3>Ask only about what is yours</h3><p>The recon tools contact real addresses. Use them on accounts and domains you own, or with written permission.</p></div>
-        </div>
-      </div>
-    </div>
-  </section>
+python3 scripts/mcp-servers/cloud_recon_server.py</pre><button type="button" hidden>Copy</button></div></div><div class="in"><h2>Start the one that answers</h2><div class="cmd has" data-done="Copied"><pre tabindex="0">python3 scripts/defenses/cloud_defense_server.py</pre><button type="button" hidden>Copy</button></div><div class="cmd has" data-done="Copied"><pre tabindex="0">curl http://localhost:9091 -d '{"method":"tools/list"}'</pre><button type="button" hidden>Copy</button></div><p>Python 3.9 or later is enough. Each keeps a window of its own, and the last command asks a server for its tools.</p></div></div>
+  </div></div>
+  <section class="s wrap two"><h2>What it does not do</h2><ul class="limits"><li>Change anything in your account. The steps are text for you to carry out, and a word in capitals such as <kbd>LOG_BUCKET</kbd> is yours to fill in.</li><li>Give commands for anything but AWS. Azure and Google Cloud have the checklists only.</li><li>Try more than six names in a bucket. If none opens, there may still be a seventh.</li><li>Stay on your machine. The questions of the first server reach real addresses, so send them only to what you own or have written permission to test.</li><li>Ask for a password. For that reason the servers answer your own machine only, and of MCP they understand <kbd>tools/list</kbd> and <kbd>tools/call</kbd>.</li></ul></section>
+  <section class="s wrap two"><h2>In the book</h2><p>Chapter 8 of my textbook, <a href="https://cyberingulf.3li.info/">Cybersecurity in the Gulf</a>, explains how a cloud drifts open and how posture management finds the storage that was left so. The steps here, with their minutes, are a small example of the playbooks that chapter 19 asks you to prepare.</p></section>
 </main>
-<footer class="foot">
-  <div class="wrap">
-    <p>CloudMCP Arsenal is by <a href="https://3li.info">Ali AlEnezi</a>, prepared for the SANS Cloud Exchange Summit 2026. It does not represent any cloud provider.</p>
-    <ul>
-      <li><a href="https://github.com/SiteQ8/CloudMCP-Arsenal/issues">Report a fault</a></li>
-      <li><a href="https://github.com/SiteQ8/CloudMCP-Arsenal/blob/main/LICENSE">MIT licence</a></li>
-    </ul>
-  </div>
-</footer>
-<!-- guide -->
-<dialog class="sq sq-notice" id="sq-notice" aria-labelledby="sq-nh" aria-describedby="sq-np">
-  <div class="sq-in">
-    <img src="about/mark.svg" width="52" height="52" alt="">
-    <h2 id="sq-nh"><span data-l="ar" lang="ar" dir="rtl">تنويه</span><span data-l="en" lang="en" dir="ltr">Disclaimer</span></h2>
-    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">CloudMCP Arsenal عمل مستقل لعلي العنزي ولا يمثل أي مزود سحابي، وأدوات الاستطلاع فيه تتصل بعناوين حقيقية، فلا تستخدمها إلا على حسابات ونطاقات تملكها أو لديك إذن خطي باختبارها.</span><span data-l="en" lang="en" dir="ltr">CloudMCP Arsenal is independent work by Ali AlEnezi and does not represent any cloud provider. Its recon tools contact real addresses, so use them only on accounts and domains you own or have written permission to test.</span></p>
-    <div class="sq-go">
-      <button type="button" class="sq-btn" data-enter autofocus><span data-l="ar" lang="ar" dir="rtl">ابدأ الاستخدام</span><span data-l="en" lang="en" dir="ltr">Continue</span></button>
-      <button type="button" class="sq-text" data-tour><span data-l="ar" lang="ar" dir="rtl">جولة في الأداة</span><span data-l="en" lang="en" dir="ltr">Take the tour</span></button>
-      <button type="button" class="sq-text" data-sq-lang><span data-l="ar" lang="ar" dir="rtl">English</span><span data-l="en" lang="en" dir="ltr">العربية</span></button>
-    </div>
-  </div>
-</dialog>
-<dialog class="sq sq-tour" id="sq-tour" aria-label="جولة في الأداة | A tour of the tool">
-  <div class="sq-ring" aria-hidden="true"></div>
-  <div class="sq-card">
-    <p class="sq-n"></p>
-    <div aria-live="polite">
-      <div class="sq-step" data-at="#pairs" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الملاحظة وعلاجها</span><span data-l="en" lang="en" dir="ltr">A finding and its answer</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اقرأ كل صف من أوله إلى آخره، ففي جانب منه ما وجده الخادم الأول وفي الجانب الآخر خطوات الثاني.</span><span data-l="en" lang="en" dir="ltr">Read each row across: what the first server found on one side, and the steps of the second on the other.</span></p></div>
-      <div class="sq-step" data-at="#tools" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الأدوات</span><span data-l="en" lang="en" dir="ltr">The twelve tools</span></h2><p><span data-l="ar" lang="ar" dir="rtl">سبع أدوات للاستطلاع وخمس للدفاع، وتحت كل أداة وصف عملها.</span><span data-l="en" lang="en" dir="ltr">Seven for recon and five for defence, each with a line on what it does.</span></p></div>
-      <div class="sq-step" data-at="#answer" hidden><h2><span data-l="ar" lang="ar" dir="rtl">جواب من خادم الدفاع</span><span data-l="en" lang="en" dir="ltr">An answer from the server</span></h2><p><span data-l="ar" lang="ar" dir="rtl">هذا جوابه الحقيقي عن جلسة أسرع من المعتاد، وقد اختصرت بعض حقوله.</span><span data-l="en" lang="en" dir="ltr">What it really says about a session that is faster than usual, with some of its fields left out.</span></p></div>
-      <div class="sq-step" data-at="#phases" hidden><h2><span data-l="ar" lang="ar" dir="rtl">مراحل الهجوم</span><span data-l="en" lang="en" dir="ltr">The phases</span></h2><p><span data-l="ar" lang="ar" dir="rtl">قارن أرقام التقنيات بما تراه المراقبة عندك.</span><span data-l="en" lang="en" dir="ltr">Compare the technique numbers with what your own monitoring sees.</span></p></div>
-      <div class="sq-step" data-at="#run" hidden><h2><span data-l="ar" lang="ar" dir="rtl">التشغيل</span><span data-l="en" lang="en" dir="ltr">Run them</span></h2><p><span data-l="ar" lang="ar" dir="rtl">شغل كل خادم في نافذة، ثم اطلب منه قائمة أدواته.</span><span data-l="en" lang="en" dir="ltr">Start each server in its own window, then ask it for its list of tools.</span></p></div>
-    </div>
-    <div class="sq-go">
-      <button type="button" class="sq-btn" data-next><span class="more"><span data-l="ar" lang="ar" dir="rtl">التالي</span><span data-l="en" lang="en" dir="ltr">Next</span></span><span class="last"><span data-l="ar" lang="ar" dir="rtl">إنهاء</span><span data-l="en" lang="en" dir="ltr">Done</span></span></button>
-      <button type="button" class="sq-text" data-back><span data-l="ar" lang="ar" dir="rtl">السابق</span><span data-l="en" lang="en" dir="ltr">Back</span></button>
-      <button type="button" class="sq-text" data-end><span data-l="ar" lang="ar" dir="rtl">إنهاء الجولة</span><span data-l="en" lang="en" dir="ltr">End the tour</span></button>
-    </div>
-  </div>
-</dialog>
-<script src="about/guide.js" data-key="cloudmcp-arsenal-notice" defer></script>
-<!-- /guide -->
+<footer class="foot"><div class="wrap"><div><p>CloudMCP Arsenal is the work of <a href="https://3li.info">Ali AlEnezi</a>, a senior security architect in Kuwait. It does not represent any cloud provider.</p></div><ul><li><a href="https://github.com/SiteQ8/CloudMCP-Arsenal">Code on GitHub</a></li><li><a href="https://github.3li.info/">My other tools</a></li></ul></div></footer>
+<!-- notice -->
+<dialog class="note" id="note" aria-labelledby="note-h"><h2 id="note-h">Disclaimer</h2><p>CloudMCP Arsenal is independent work by Ali AlEnezi and does not represent any cloud provider. Its recon tools contact real addresses, so use them only on accounts and domains you own or have written permission to test.</p><button type="button" autofocus>Continue</button></dialog>
+<!-- /notice -->
 </body>
 </html>
