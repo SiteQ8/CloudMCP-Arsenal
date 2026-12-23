@@ -51,6 +51,8 @@ def cloud_s3_enum(bucket_name):
                 results["risk"] = "LOW"
             elif e.code == 404:
                 results["findings"].append({"severity": "INFO", "finding": "There is no bucket of this name"})
+            if e.code in (403, 404):
+                break  # the second address would only say the same again
         except Exception as e:
             results["findings"].append({"severity": "INFO", "finding": str(e)})
 
@@ -109,7 +111,7 @@ def cloud_metadata(target_url):
 
 def cloud_cert_transparency(domain):
     """Names under a domain in the public certificate logs"""
-    results = {"domain": domain, "certificates": [], "subdomains": set()}
+    results = {"domain": domain, "certificates": [], "subdomains": []}
 
     try:
         url = f"https://crt.sh/?q=%.{domain}&output=json"
@@ -125,9 +127,8 @@ def cloud_cert_transparency(domain):
                 n = n.strip().lower()
                 if n and n not in seen and domain in n:
                     seen.add(n)
-                    results["subdomains"].add(n)
 
-        results["subdomains"] = sorted(results["subdomains"])
+        results["subdomains"] = sorted(seen)
         results["total_certs"] = len(data)
         results["unique_subdomains"] = len(results["subdomains"])
 
@@ -158,30 +159,30 @@ def cloud_waf_detect(url):
         req = urllib.request.Request(url)
         req.add_header("User-Agent", "CloudMCP-Arsenal/1.0")
         resp = urllib.request.urlopen(req, timeout=10)
-        headers = dict(resp.headers)
+        headers = resp.headers  # reads a name in capitals or not
 
         waf_signatures = {
             "cloudflare": {"headers": ["cf-ray", "cf-cache-status"], "name": "Cloudflare"},
             "aws_waf": {"headers": ["x-amzn-requestid", "x-amz-cf-id"], "name": "AWS WAF/CloudFront"},
             "akamai": {"headers": ["x-akamai-transformed"], "name": "Akamai"},
             "azure_fd": {"headers": ["x-azure-ref", "x-fd-healthprobe"], "name": "Azure Front Door"},
-            "fastly": {"headers": ["x-served-by", "x-cache", "x-fastly-request-id"], "name": "Fastly"},
+            "fastly": {"headers": ["x-served-by", "x-fastly-request-id"], "name": "Fastly"},  # X-Cache is sent by CloudFront too
             "imperva": {"headers": ["x-iinfo"], "name": "Imperva/Incapsula"},
             "sucuri": {"headers": ["x-sucuri-id"], "name": "Sucuri WAF"}
         }
 
         for waf_id, sig in waf_signatures.items():
             for h in sig["headers"]:
-                if h.lower() in [k.lower() for k in headers]:
+                if h in headers:
                     results["waf_detected"] = True
                     results["findings"].append({
                         "waf": sig["name"],
                         "evidence": f"Header {h} present",
-                        "value": headers.get(h, headers.get(h.title(), ""))
+                        "value": headers[h]
                     })
 
         # some name themselves in the Server header
-        server = headers.get("Server", headers.get("server", ""))
+        server = headers.get("Server", "")
         if server:
             results["server"] = server
             if "cloudflare" in server.lower():
